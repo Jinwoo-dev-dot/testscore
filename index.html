@@ -6,6 +6,7 @@
 <title>성적 입력·조회 시스템</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
+
 :root{color-scheme:light dark;--bg:#f4f6f3;--surface:#fff;--ink:#1c2420;--muted:#65706a;--line:#dfe4de;--brand:#1f6f5c;--brand-ink:#fff;--accent:#c9772b;--danger:#b3372d;--soft:#e5f0eb;--warn:#fff4e0}
 @media(prefers-color-scheme:dark){:root{--bg:#111716;--surface:#192120;--ink:#e8eeeb;--muted:#92a09a;--line:#2a3532;--brand:#4fb394;--brand-ink:#0c1512;--accent:#e0a060;--danger:#ef7a6e;--soft:#1f312b;--warn:#352a17}}
 *{box-sizing:border-box}
@@ -13,12 +14,8 @@ body{margin:0;font-family:"Noto Sans KR",system-ui,-apple-system,sans-serif;back
 button,input,select,textarea{font:inherit;color:inherit}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
 
-<!-- 상단 바 -->
-<style>
+
 .top{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
 .logo i{width:30px;height:30px;border-radius:8px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-style:normal;font-size:16px}
@@ -31,16 +28,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.danger{color:var(--danger)}
 .btn.sm{padding:4px 10px;font-size:13px}
 .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
-</style>
-<header class="top">
-  <div class="logo"><i>성</i><span>성적 입력·조회 시스템</span></div>
-  <div class="sp"></div>
-  <span class="chip" id="who" hidden></span>
-  <button class="btn" id="logout" hidden>로그아웃</button>
-</header>
 
-<!-- 로그인 -->
-<style>
+
 .login-wrap{min-height:calc(100vh - 61px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
 .hero{position:relative;overflow:hidden;color:#fff;padding:56px 52px;display:flex;flex-direction:column;justify-content:space-between;gap:32px;background:linear-gradient(150deg,#0f4a3e 0%,#1b7a64 55%,#2c9c82 100%)}
 .hero::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-140px;top:-120px;background:rgba(255,255,255,.07)}
@@ -86,9 +75,119 @@ button,input,select,textarea{font:inherit;color:inherit}
 .setup{border-top:1px dashed var(--line);margin-top:20px;padding-top:16px}
 .setup h2{font-size:15px;margin:0 0 10px}
 @media(max-width:860px){.login-wrap{grid-template-columns:1fr}.hero{padding:28px 24px;gap:16px}.hero ul,.hero svg{display:none}.hero h2{margin:12px 0 8px}}
+
+
+.shell{max-width:1120px;margin:0 auto;padding:20px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
+.tab{border:0;background:none;padding:10px 16px;cursor:pointer;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--brand);border-color:var(--brand)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.card h2{margin:0 0 12px;font-size:17px}
+.muted{color:var(--muted)}
+.empty{padding:40px 16px;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:14px;z-index:20;max-width:90vw}
+
+
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.sum div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.sum small{display:block;color:var(--muted);font-size:13px}
+.sum b{font-size:26px;font-weight:700}
+.tw{overflow-x:auto}
+table.gt{width:100%;border-collapse:collapse;min-width:520px}
+.gt th,.gt td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--line)}
+.gt thead th{font-size:13px;color:var(--muted);font-weight:500}
+.gt tbody th{text-align:left;font-weight:500}
+.gt tfoot td,.gt tfoot th{font-weight:700;background:var(--bg);border-bottom:0}
+.gt input{width:84px;padding:6px 8px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.gt input.bad{border-color:var(--danger);background:var(--warn)}
+.gt td.avg{font-variant-numeric:tabular-nums;font-weight:500;min-width:110px}
+.bar{height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);width:0}
+.cardhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cardhead h2{margin:0}
+.cardhead .sp{flex:1}
+
+
+.entry{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start}
+@media(max-width:760px){.entry{grid-template-columns:1fr}}
+.side{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.side input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:8px}
+.slist{max-height:60vh;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.sitem{display:flex;justify-content:space-between;gap:8px;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;cursor:pointer}
+.sitem:hover{background:var(--bg)}
+.sitem[aria-current=true]{background:var(--soft);color:var(--brand);font-weight:700}
+.sitem small{color:var(--muted)}
+.dirty{font-size:13px;color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row .field{margin:0;flex:1;min-width:140px}
+.list{width:100%;border-collapse:collapse}
+.list td,.list th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+.list td.act{text-align:right;white-space:nowrap}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 12px;margin:0 8px 8px 0;background:var(--soft);border-radius:99px}
+.tag button{border:0;background:none;cursor:pointer;color:var(--muted);padding:2px 6px}
+.fine{font-size:13px;color:var(--muted);margin:8px 0 0}
+
+
+.num{width:64px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);text-align:center}
+.sumtag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.sumtag.ok{background:var(--soft);color:var(--brand)}
+.sumtag.no{background:var(--warn);color:var(--danger)}
+.checks{display:flex;flex-wrap:wrap;gap:4px 14px}
+.checks label{white-space:nowrap}
+.list input[type=checkbox]{accent-color:var(--brand)}
+.field select{width:100%}
+.cardhead{flex-wrap:wrap}
+
+
+.raw{display:block;font-size:11px;font-weight:400;color:var(--muted);line-height:1.3;margin-top:2px}
+.gt td.na{color:var(--muted)}
+.gt.entrytbl th.perf{background:var(--soft)}
+.gt.entrytbl thead th{min-width:86px;vertical-align:bottom}
+.gt.entrytbl thead th:first-child{min-width:60px}
+.subrow{border-top:1px solid var(--line);padding:12px 0}
+.subrow:first-of-type{border-top:0}
+.subtop{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.subtop .sp{flex:1}
+.nm{width:150px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.mini{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.subrow details{margin-top:8px}
+.subrow summary{cursor:pointer;color:var(--brand);font-size:13px}
+.subrow textarea{width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px}
+.cgrp{margin:8px 0}
+.cgrp .checks{margin-top:4px}
+.list select,.row select,select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+
+
+.field{display:block;margin-bottom:14px}
+.field span{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+
+.switch{margin:18px 0 0;text-align:center;font-size:14px;color:var(--muted)}
+.link{border:0;background:none;color:var(--brand);font-weight:700;cursor:pointer;padding:2px 4px;text-decoration:underline}
+.banner{font-size:13px;background:var(--warn);color:var(--ink);border-radius:10px;padding:10px 12px;margin:0 0 14px}
+.modalbg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:30;padding:20px}
+.modal{background:var(--surface);border-radius:14px;padding:22px;max-width:420px;width:100%;border:1px solid var(--line)}
+.modal h3{margin:0 0 8px}
+.modal code{display:block;font-size:22px;letter-spacing:.08em;background:var(--bg);border-radius:8px;padding:12px;text-align:center;margin:12px 0;user-select:all}
+.badge{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--brand);margin-left:6px}
+.badge.no{background:var(--warn);color:var(--accent)}
+.codebox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.codebox code{font-size:18px;letter-spacing:.1em;background:var(--bg);padding:6px 12px;border-radius:8px}
+
 </style>
-<main class="login-wrap" id="loginView">
-  <section class="hero" aria-hidden="false">
+</head>
+<body>
+
+<header class="top">
+  <div class="logo"><i>성</i><span>성적 입력·조회 시스템</span></div>
+  <div class="sp"></div>
+  <span class="chip" id="who" hidden></span>
+  <button class="btn" id="logout" hidden>로그아웃</button>
+</header>
+
+<!-- 로그인 / 회원가입 -->
+<main class="login-wrap" id="loginView" hidden>
+  <section class="hero">
     <div>
       <span class="kicker">2026학년도 2학기 · 성적 관리</span>
       <h2>내 성적을<br>한눈에, 입력은 간편하게</h2>
@@ -110,142 +209,411 @@ button,input,select,textarea{font:inherit;color:inherit}
       <li><i>⚙️</i><span><b>관리자</b> · 학생·과목·반영비율 관리</span></li>
     </ul>
   </section>
+
   <section class="panel">
-    <form class="login" id="loginForm" autocomplete="off">
-      <h1>로그인</h1>
-      <p class="sub" id="roleSub">학번과 비밀번호를 입력하세요.</p>
-      <div class="seg" role="radiogroup" aria-label="로그인 유형">
-        <button type="button" role="radio" aria-checked="true" data-role="student"><span>🎓</span><small>학생</small></button>
-        <button type="button" role="radio" aria-checked="false" data-role="teacher"><span>✏️</span><small>교사</small></button>
-        <button type="button" role="radio" aria-checked="false" data-role="admin"><span>⚙️</span><small>관리자</small></button>
-      </div>
-      <label class="ifield" id="idField"><span id="idLabel">학번</span>
-        <div class="ibox">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
-          <input id="lid" maxlength="20" placeholder="예: 20101" autocomplete="username" spellcheck="false">
+    <div class="login" id="authCard">
+      <!-- 로그인 -->
+      <form id="loginForm" autocomplete="on">
+        <h1>로그인</h1>
+        <p class="sub">아이디(학생은 학번)와 비밀번호를 입력하세요.</p>
+        <label class="ifield" style="margin-top:22px"><span>아이디 (학번)</span>
+          <div class="ibox">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+            <input id="lid" maxlength="20" required placeholder="학번 또는 교사·관리자 아이디" autocomplete="username" spellcheck="false">
+          </div>
+        </label>
+        <label class="ifield"><span>비밀번호</span>
+          <div class="ibox">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            <input id="lpw" type="password" required placeholder="비밀번호" autocomplete="current-password">
+            <button type="button" class="eye" data-eye="lpw" aria-label="비밀번호 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+          <div class="caps" id="caps" hidden>Caps Lock이 켜져 있습니다.</div>
+        </label>
+        <div class="opts"><label><input type="checkbox" id="remember"> 아이디 저장</label></div>
+        <div class="msg" id="lmsg" role="alert"></div>
+        <button class="btn primary go" id="lbtn" type="submit">로그인</button>
+        <div class="hint" style="margin-top:14px">이 파일은 데이터를 <b>이 컴퓨터의 이 브라우저</b>에만 저장합니다. 다른 기기에서는 같은 계정·점수가 보이지 않습니다.</div>
+        <p class="switch">계정이 없나요? <button type="button" class="link" id="toSignup">회원가입</button></p>
+      </form>
+
+      <!-- 회원가입 -->
+      <form id="signupForm" autocomplete="off" hidden>
+        <h1>회원가입</h1>
+        <p class="sub" id="suSub">가입 유형을 선택하세요.</p>
+        <div class="seg" role="radiogroup" aria-label="가입 유형">
+          <button type="button" role="radio" aria-checked="true" data-role="student"><span>🎓</span><small>학생</small></button>
+          <button type="button" role="radio" aria-checked="false" data-role="teacher"><span>✏️</span><small>교사</small></button>
+          <button type="button" role="radio" aria-checked="false" data-role="admin"><span>⚙️</span><small>관리자</small></button>
         </div>
-      </label>
-      <label class="ifield"><span>비밀번호</span>
-        <div class="ibox">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-          <input id="lpw" type="password" required placeholder="비밀번호" autocomplete="current-password">
-          <button type="button" class="eye" id="eye" aria-label="비밀번호 보기" aria-pressed="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-          </button>
-        </div>
-        <div class="caps" id="caps" hidden>Caps Lock이 켜져 있습니다.</div>
-      </label>
-      <div class="opts"><label><input type="checkbox" id="remember"> 아이디 저장</label></div>
-      <div class="msg" id="lmsg" role="alert"></div>
-      <button class="btn primary go" id="lbtn" type="submit" disabled>데이터 불러오는 중…</button>
-      <div class="hint" id="roleHint">학생의 처음 비밀번호는 학번과 같습니다. 잊었다면 관리자에게 초기화를 요청하세요.</div>
-      <div class="setup" id="setupBox" hidden>
-        <h2>처음 사용하시나요? 관리자 비밀번호 설정</h2>
-        <label class="ifield"><span>새 관리자 비밀번호 (4자 이상)</span><div class="ibox"><input id="tpw" type="password" minlength="4" style="padding-left:12px" autocomplete="new-password"></div></label>
-        <button class="btn" id="tsetup" type="button">관리자 계정 만들기</button>
-      </div>
-      <div class="hint" id="noTeacher" hidden>아직 관리자 계정이 만들어지지 않았습니다. 관리자가 먼저 설정해야 합니다.</div>
-    </form>
+        <div class="banner" id="noAdmin" hidden>아직 관리자가 없습니다. <b>관리자</b>를 선택하고, <b>관리자 코드</b>를 입력하세요. (코드는 HTML 파일 맨 위 CONFIG의 ADMIN_CODE 값, 기본 ADMIN2026)</div>
+        <label class="ifield"><span id="suIdLabel">학번</span>
+          <div class="ibox"><input id="suId" maxlength="20" required style="padding-left:12px" spellcheck="false" placeholder="예: 20101"></div>
+        </label>
+        <label class="ifield"><span>이름</span>
+          <div class="ibox"><input id="suName" maxlength="30" required style="padding-left:12px" placeholder="실명"></div>
+        </label>
+        <label class="ifield" id="suGradeBox"><span>학년 (학번이 1~3으로 시작하면 자동)</span>
+          <div class="ibox"><select id="suGrade" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)"><option value="">자동</option><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option></select></div>
+        </label>
+        <label class="ifield"><span>비밀번호 (6자 이상)</span>
+          <div class="ibox"><input id="suPw" type="password" minlength="6" required style="padding-left:12px" autocomplete="new-password">
+            <button type="button" class="eye" data-eye="suPw" aria-label="비밀번호 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        </label>
+        <label class="ifield"><span>비밀번호 확인</span>
+          <div class="ibox"><input id="suPw2" type="password" minlength="6" required style="padding-left:12px" autocomplete="new-password"></div>
+        </label>
+        <label class="ifield" id="suCodeBox" hidden><span id="suCodeLabel">교사 코드</span>
+          <div class="ibox"><input id="suCode" maxlength="20" style="padding-left:12px;text-transform:uppercase;letter-spacing:.08em" autocomplete="off" spellcheck="false"></div>
+        </label>
+        <div class="msg" id="smsg" role="alert"></div>
+        <button class="btn primary go" id="sbtn" type="submit">가입하기</button>
+        <div class="hint" id="suHint"></div>
+        <p class="switch">이미 계정이 있나요? <button type="button" class="link" id="toLogin">로그인</button></p>
+      </form>
+    </div>
   </section>
 </main>
 
 <!-- 메인 화면 -->
-<style>
-.shell{max-width:1120px;margin:0 auto;padding:20px}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
-.tab{border:0;background:none;padding:10px 16px;cursor:pointer;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
-.tab[aria-selected=true]{color:var(--brand);border-color:var(--brand)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
-.card h2{margin:0 0 12px;font-size:17px}
-.muted{color:var(--muted)}
-.empty{padding:40px 16px;text-align:center;color:var(--muted)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:14px;z-index:20;max-width:90vw}
-</style>
 <div class="shell" id="app" hidden>
   <nav class="tabs" id="tabs" role="tablist"></nav>
   <div id="view"></div>
 </div>
 
-<!-- 성적표(공통) -->
-<style>
-.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
-.sum div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.sum small{display:block;color:var(--muted);font-size:13px}
-.sum b{font-size:26px;font-weight:700}
-.tw{overflow-x:auto}
-table.gt{width:100%;border-collapse:collapse;min-width:520px}
-.gt th,.gt td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--line)}
-.gt thead th{font-size:13px;color:var(--muted);font-weight:500}
-.gt tbody th{text-align:left;font-weight:500}
-.gt tfoot td,.gt tfoot th{font-weight:700;background:var(--bg);border-bottom:0}
-.gt input{width:84px;padding:6px 8px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
-.gt input.bad{border-color:var(--danger);background:var(--warn)}
-.gt td.avg{font-variant-numeric:tabular-nums;font-weight:500;min-width:110px}
-.bar{height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--brand);width:0}
-.cardhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.cardhead h2{margin:0}
-.cardhead .sp{flex:1}
-</style>
-
-<!-- 교사: 성적 입력 / 전체 현황 / 학생 관리 / 과목 -->
-<style>
-.entry{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start}
-@media(max-width:760px){.entry{grid-template-columns:1fr}}
-.side{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
-.side input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:8px}
-.slist{max-height:60vh;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
-.sitem{display:flex;justify-content:space-between;gap:8px;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;cursor:pointer}
-.sitem:hover{background:var(--bg)}
-.sitem[aria-current=true]{background:var(--soft);color:var(--brand);font-weight:700}
-.sitem small{color:var(--muted)}
-.dirty{font-size:13px;color:var(--accent)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
-.row .field{margin:0;flex:1;min-width:140px}
-.list{width:100%;border-collapse:collapse}
-.list td,.list th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
-.list td.act{text-align:right;white-space:nowrap}
-.tag{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 12px;margin:0 8px 8px 0;background:var(--soft);border-radius:99px}
-.tag button{border:0;background:none;cursor:pointer;color:var(--muted);padding:2px 6px}
-.fine{font-size:13px;color:var(--muted);margin:8px 0 0}
-</style>
-
-<style>
-.num{width:64px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);text-align:center}
-.sumtag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
-.sumtag.ok{background:var(--soft);color:var(--brand)}
-.sumtag.no{background:var(--warn);color:var(--danger)}
-.checks{display:flex;flex-wrap:wrap;gap:4px 14px}
-.checks label{white-space:nowrap}
-.list input[type=checkbox]{accent-color:var(--brand)}
-.field select{width:100%}
-.cardhead{flex-wrap:wrap}
-</style>
-<style>
-.raw{display:block;font-size:11px;font-weight:400;color:var(--muted);line-height:1.3;margin-top:2px}
-.gt td.na{color:var(--muted)}
-.gt.entry th.perf{background:var(--soft)}
-.gt.entry thead th{min-width:86px;vertical-align:bottom}
-.gt.entry thead th:first-child{min-width:60px}
-.subrow{border-top:1px solid var(--line);padding:12px 0}
-.subrow:first-of-type{border-top:0}
-.subtop{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
-.subtop .sp{flex:1}
-.nm{width:150px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
-.mini{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
-.subrow details{margin-top:8px}
-.subrow summary{cursor:pointer;color:var(--brand);font-size:13px}
-.subrow textarea{width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px}
-.cgrp{margin:8px 0}
-.cgrp .checks{margin-top:4px}
-.list select,.row select,select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-</style>
-<style>
-.field{display:block;margin-bottom:14px}
-.field span{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
-.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-</style>
 <script>
+/* ============================================================
+ *  설정 — 처음 사용하기 전에 코드를 원하는 값으로 바꾸세요.
+ *  (관리자가 만들어진 뒤에는 관리자 화면에서 바꿀 수 있습니다)
+ * ============================================================ */
+const CONFIG = {
+  ADMIN_CODE: 'ADMIN2026',     // 관리자로 가입할 때 입력하는 코드
+  TEACHER_CODE: 'TEACH2026'    // 교사로 가입할 때 입력하는 코드
+};
+
+/* ============================================================
+ *  브라우저 안에서 동작하는 저장소 (서버 대신 localStorage 사용)
+ * ============================================================ */
+const SEED_SUBJECTS = [{"key":"g1s01","grade":1,"name":"공통국어2","r":{"mid":0,"fin":50,"perf":50},"items":[{"n":"독서활동기록물과 발표","m":20},{"n":"노래 가사 창작","m":15},{"n":"소설 읽고 3분 주제 말하기","m":15}]},{"key":"g1s02","grade":1,"name":"공통영어2","r":{"mid":0,"fin":50,"perf":50},"items":[{"n":"적절한 어휘와 어법을 활용하여 영어 문장 완성하기","m":25},{"n":"상황별 논리적 영어 구술하기","m":25}]},{"key":"g1s03","grade":1,"name":"통합사회2","r":{"mid":0,"fin":50,"perf":50},"items":[{"n":"헌법소원 판례분석","m":20},{"n":"금융생활 설계하기","m":20},{"n":"판례분석 발표하기","m":10}]},{"key":"g1s04","grade":1,"name":"심화수학","r":{"mid":30,"fin":30,"perf":40},"items":[{"n":"다양한 삼각함수 공식의 증명과 적용","m":20},{"n":"수열의 활용","m":10},{"n":"미분을 활용한 함수의 그래프 탐구와 설명","m":10}]},{"key":"g1s05","grade":1,"name":"역학과에너지","r":{"mid":30,"fin":30,"perf":40},"items":[{"n":"열에 의한 물질의 상태 변화 탐구하기","m":20},{"n":"정상파 탐구하기","m":20}]},{"key":"g1s06","grade":1,"name":"물질과에너지","r":{"mid":35,"fin":35,"perf":30},"items":[{"n":"화학 창의 실험 설계","m":15},{"n":"화학 개념을 활용한 과학 콘텐츠 제작","m":15}]},{"key":"g1s07","grade":1,"name":"생물의유전","r":{"mid":30,"fin":30,"perf":40},"items":[{"n":"생명공학 실험과 유전자 분석 실습","m":15},{"n":"초파리 모의 교배를 통한 유전 원리 탐구","m":15},{"n":"과학적 질문의 설계와 해결","m":10}]},{"key":"g1s08","grade":1,"name":"고급지구과학","r":{"mid":30,"fin":30,"perf":40},"items":[{"n":"천문 현상을 창의적으로 표현하고 비평하기","m":20},{"n":"지구과학과 데이터 사이언스 탐구하기","m":20}]},{"key":"g1s09","grade":1,"name":"알고리즘설계","r":{"mid":40,"fin":0,"perf":60},"items":[{"n":"문제 정의와 요구 명세 작성","m":15},{"n":"분할 정복 설계 기법 적용 문제 해결","m":15},{"n":"동적 설계 기법 적용 문제 해결","m":15},{"n":"탐욕 알고리즘 설계 기법 적용 문제 해결","m":15}]},{"key":"g1s10","grade":1,"name":"스포츠과학","r":{"mid":0,"fin":0,"perf":100},"items":[{"n":"오래달리기","m":30},{"n":"배드민턴기초","m":25},{"n":"복싱기초","m":25},{"n":"스포츠와자연과학","m":20}]},{"key":"g2s01","grade":2,"name":"문학과영상","r":{"mid":0,"fin":50,"perf":50},"items":[{"n":"문학과 영상 융합 비평문 쓰기","m":25},{"n":"디지털 텍스트 제작 프로젝트","m":25}]},{"key":"g2s02","grade":2,"name":"영어독해와작문","r":{"mid":0,"fin":40,"perf":60},"items":[{"n":"주어진 어휘를 활용하여 맥락에 맞게 문장 구성하기","m":20},{"n":"비문학 텍스트의 핵심내용을 재구성하는 구술 실습","m":20},{"n":"문학·비문학 텍스트의 리딩로그 작성 및 영작문 실습","m":20}]},{"key":"g2s03","grade":2,"name":"고급대수","r":{"mid":30,"fin":30,"perf":40},"items":[{"n":"선형대수와 융합적 사고능력 평가","m":20},{"n":"선형대수의 문제해결과정 서술 평가","m":20}]},{"key":"g2s04","grade":2,"name":"한국사2","r":{"mid":0,"fin":40,"perf":60},"items":[{"n":"일제 강점기 역사 논쟁 탐구하기","m":20},{"n":"현대사 가짜뉴스 탐구하기","m":20},{"n":"나만의 역사 연표 만들기","m":20}]},{"key":"g2s05","grade":2,"name":"체육2","r":{"mid":0,"fin":0,"perf":100},"items":[{"n":"인터벌달리기","m":30},{"n":"배드민턴기술","m":25},{"n":"복싱기술","m":25},{"n":"운동손상의예방과대처","m":20}]},{"key":"g2s06","grade":2,"name":"중국어회화","r":{"mid":0,"fin":50,"perf":50},"items":[{"n":"중국어 의사소통표현 활용 능력 평가","m":20},{"n":"중국어로 자기소개하기","m":20},{"n":"관심주제 탐구 및 발표하기","m":10}]},{"key":"g2s07","grade":2,"name":"고급물리학","r":{"mid":30,"fin":30,"perf":40},"items":[{"n":"간섭무늬에 대한 탐구","m":20},{"n":"물리량의 발산 및 회전, 양자수에 대한 심화 탐구","m":20}]},{"key":"g2s08","grade":2,"name":"화학심화탐구","r":{"mid":30,"fin":30,"perf":40},"items":[{"n":"전기화학 실험하기","m":20},{"n":"유기합성 확인하기","m":20},{"n":"주제 탐구하기","m":20}]},{"key":"g2s09","grade":2,"name":"심화생명과학탐구","r":{"mid":30,"fin":30,"perf":40},"items":[{"n":"생체 신호 측정 및 디지털 데이터 분석 탐구","m":15},{"n":"생태계 변화 모델링 및 보전 전략 탐구","m":15},{"n":"과학적 질문의 확장과 융합적 해결 탐구","m":10}]},{"key":"g2s10","grade":2,"name":"고급지구과학실험","r":{"mid":0,"fin":40,"perf":60},"items":[{"n":"단열선도 자료 분석하기","m":15},{"n":"지질도 분석하기","m":15},{"n":"박편 제작하기","m":15},{"n":"지구과학 주제 탐구","m":15}]},{"key":"g2s11","grade":2,"name":"인공지능프로그래밍","r":{"mid":0,"fin":50,"perf":50},"items":[{"n":"인공지능 도서를 통해 기술의 사회적 영향 분석하기","m":20},{"n":"문제에 적합한 알고리즘을 선정하여 인공지능모델 구현하기","m":15},{"n":"실생활 문제를 인공지능으로 해결하는 프로젝트 수행하기","m":15}]},{"key":"g3s01","grade":3,"name":"독서","r":{"mid":0,"fin":45,"perf":55},"items":[{"n":"독서 이력서 작성과 3분 강연","m":25},{"n":"독서 토론 일지 작성","m":15},{"n":"논제 중심 글쓰기","m":15}]},{"key":"g3s02","grade":3,"name":"영어Ⅱ","r":{"mid":0,"fin":50,"perf":50},"items":[{"n":"어법과 어휘를 활용하여 영어 문장 구사하기","m":30},{"n":"기사문 분석하고 질문에 답하기","m":20}]},{"key":"g3s03","grade":3,"name":"정치와법","r":{"mid":0,"fin":50,"perf":50},"items":[{"n":"모의 재판 활동","m":20},{"n":"국제 문제 탐구 활동","m":20},{"n":"국제 문제 탐구 발표","m":10}]},{"key":"g3s04","grade":3,"name":"체육","r":{"mid":0,"fin":0,"perf":100},"items":[{"n":"야외달리기","m":30},{"n":"배드민턴복식경기","m":25},{"n":"킥복싱응용","m":25},{"n":"체력설계","m":20}]},{"key":"g3s05","grade":3,"name":"음악","r":{"mid":0,"fin":0,"perf":100},"items":[{"n":"기타 연주하기","m":25},{"n":"자유곡 연주하기","m":25},{"n":"합창하기","m":25},{"n":"뮤지컬 감상비평","m":25}]},{"key":"g3s06","grade":3,"name":"진로와직업","r":{"mid":0,"fin":0,"perf":100},"items":[{"n":"진로독서 에세이 작성","m":50},{"n":"진로 로드맵 작성","m":50}]},{"key":"g3s07","grade":3,"name":"수학과제탐구","r":{"mid":40,"fin":0,"perf":60},"items":[{"n":"수학탐구 보고서","m":20},{"n":"수학 탐구 구술 프로젝트","m":20},{"n":"문제해결발표","m":10},{"n":"수학 개념 점검하기","m":10}]},{"key":"g3s08","grade":3,"name":"수학세미나Ⅰ","r":{"mid":0,"fin":0,"perf":100},"items":[{"n":"수학문제해결평가1","m":20},{"n":"수학문제해결평가2","m":20},{"n":"수학문제서술능력평가1","m":20},{"n":"수학문제서술능력평가2","m":20},{"n":"수학적질문탐구활동","m":20}]},{"key":"g3s09","grade":3,"name":"물리학세미나Ⅰ","r":{"mid":40,"fin":0,"perf":60},"items":[{"n":"전기 주제 탐구","m":20},{"n":"자기 주제 탐구","m":20},{"n":"파동 및 광학, 양자역학 심화 탐구","m":20}]},{"key":"g3s10","grade":3,"name":"화학세미나Ⅰ","r":{"mid":50,"fin":0,"perf":50},"items":[{"n":"심화 학습 발표","m":25},{"n":"반응 속도 실험 설계","m":15},{"n":"화학 포스터 제작","m":10}]},{"key":"g3s11","grade":3,"name":"생명과학세미나Ⅰ","r":{"mid":40,"fin":0,"perf":60},"items":[{"n":"생명과학 문제 해결 과정 분석하기","m":20},{"n":"생명과학 원리를 활용한 문제 상황 설계하기","m":20},{"n":"생명과학 정책 제안하기","m":20}]},{"key":"g3s12","grade":3,"name":"심화지구과학","r":{"mid":40,"fin":0,"perf":60},"items":[{"n":"판구조론과 광물 변화 주제 탐구","m":20},{"n":"기후 변화 탐구","m":20},{"n":"지구과학 여행기획","m":20}]},{"key":"g3s13","grade":3,"name":"정보과학세미나Ⅰ","r":{"mid":40,"fin":0,"perf":60},"items":[{"n":"최적해 탐색을 위한 문제 해결 알고리즘 설계하기","m":20},{"n":"문제 해결을 위한 자료구조 선택과 탐색·정렬 구현하기","m":20},{"n":"프로그램 제어와 모듈화를 통한 구조적 프로그래밍 구현하기","m":20}]}];
+const SEED_TEACHERS = {"강은지":["g1s05","g2s07","g3s09"],"양하영":["g1s05","g2s07","g3s09"],"김선아":["g1s06","g2s08","g3s10"],"이후정":["g1s06","g2s08","g3s10"],"박동희":["g1s08","g2s10","g3s12"],"오상림":["g1s08","g2s10","g3s12"],"임수빈":["g1s07","g2s09","g3s11"],"백민준":["g1s07","g2s09","g3s11"],"홍창욱":["g1s04","g2s03","g3s07","g3s08"],"임기묵":["g1s04","g2s03","g3s07","g3s08"],"조동기":["g1s04","g2s03","g3s07","g3s08"]};
+const LS_KEY = 'gradeSystemDb_v1', SS_KEY = 'gradeSystemSession_v1';
+const SESSION_MS = 12 * 3600 * 1000;
+let db = null, memDb = null, memSession = null, storageOk = true;
+
+class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+const bad = (m, s = 400) => new HttpError(s, m);
+
+/* ----- SHA-256 (순수 JS: 어떤 환경에서도 같은 결과) ----- */
+const K256 = new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+function sha256hex(str) {
+  const msg = new TextEncoder().encode(str), l = msg.length;
+  const buf = new Uint8Array(((l + 9 + 63) >> 6) << 6); buf.set(msg); buf[l] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(buf.length - 4, (l * 8) >>> 0); dv.setUint32(buf.length - 8, Math.floor(l * 8 / 4294967296));
+  const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+  const w = new Uint32Array(64);
+  for (let i = 0; i < buf.length; i += 64) {
+    for (let t = 0; t < 16; t++) w[t] = dv.getUint32(i + t * 4);
+    for (let t = 16; t < 64; t++) {
+      const a = w[t - 15], b = w[t - 2];
+      const s0 = ((a >>> 7) | (a << 25)) ^ ((a >>> 18) | (a << 14)) ^ (a >>> 3);
+      const s1 = ((b >>> 17) | (b << 15)) ^ ((b >>> 19) | (b << 13)) ^ (b >>> 10);
+      w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+    }
+    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for (let t = 0; t < 64; t++) {
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      const t1 = (h + S1 + ((e & f) ^ (~e & g)) + K256[t] + w[t]) | 0;
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      const t2 = (S0 + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+  }
+  return [...H].map(x => x.toString(16).padStart(8, '0')).join('');
+}
+const randHex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toString(16).padStart(2, '0')).join('');
+const KDF_ROUNDS = 10000;
+function kdf(pw, salt) { let x = sha256hex(salt + ':' + pw); for (let i = 0; i < KDF_ROUNDS; i++) x = sha256hex(x + salt); return x; }
+async function hashPw(pw) { await Promise.resolve(); const salt = randHex(16); return { salt, hash: kdf(pw, salt) }; }
+async function checkPw(user, pw) {
+  await Promise.resolve();
+  const h = kdf(String(pw), user && user.salt ? user.salt : 'x'.repeat(32));
+  return !!(user && user.hash && h === user.hash);
+}
+function randomTemp() { const A = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789'; return [...crypto.getRandomValues(new Uint8Array(8))].map(x => A[x % A.length]).join(''); }
+
+/* ----- 저장 / 불러오기 ----- */
+function loadDb() {
+  let d = null;
+  try { const t = localStorage.getItem(LS_KEY); if (t) d = JSON.parse(t); } catch (e) { storageOk = false; d = memDb; }
+  if (!d || typeof d !== 'object') d = {};
+  d.users = d.users || {}; d.scores = d.scores || {}; d.settings = d.settings || {};
+  if (!Array.isArray(d.subjects)) d.subjects = JSON.parse(JSON.stringify(SEED_SUBJECTS));
+  const s = d.settings;
+  if (!Object.values(d.users).some(u => u.role === 'admin')) s.adminCode = CONFIG.ADMIN_CODE;   // 관리자가 생기기 전에는 파일의 코드를 따릅니다
+  if (!s.adminCode) s.adminCode = CONFIG.ADMIN_CODE;
+  if (!s.teacherCode) s.teacherCode = CONFIG.TEACHER_CODE;
+  if (typeof s.openStudentSignup !== 'boolean') s.openStudentSignup = false;
+  return d;
+}
+function persist() { memDb = db; try { localStorage.setItem(LS_KEY, JSON.stringify(db)); } catch (e) { storageOk = false; } }
+
+/* ----- 도구 ----- */
+const ID_RE = /^[A-Za-z0-9_-]{1,20}$/, STAFF_RE = /^[A-Za-z0-9_.-]{3,20}$/;
+const gradeOfUser = u => (u.grade >= 1 && u.grade <= 3) ? u.grade : autoGrade(u.username);
+const isStaff = u => u.role === 'teacher' || u.role === 'admin';
+const hasAdmin = () => Object.values(db.users).some(u => u.role === 'admin');
+const findByUsername = name => { const l = String(name).toLowerCase(); return Object.values(db.users).find(u => u.username.toLowerCase() === l) || null; };
+const subjectByKey = k => db.subjects.find(s => s.key === k);
+const sRatio = (s, c) => Number(s.r && s.r[c]) || 0;
+const sItems = s => sRatio(s, 'perf') > 0 ? (Array.isArray(s.items) && s.items.length ? s.items : [{ n: '수행평가', m: 100 }]) : [];
+
+function validateSubjects(list) {
+  if (!Array.isArray(list) || list.length > 200) throw bad('과목 목록 형식이 올바르지 않습니다.');
+  const keys = new Set(), out = [];
+  for (const s of list) {
+    if (!s || typeof s !== 'object') throw bad('과목 형식 오류');
+    const key = String(s.key || ''), name = String(s.name || '').trim(), grade = Number(s.grade);
+    if (!/^[A-Za-z0-9_-]{1,30}$/.test(key) || keys.has(key)) throw bad('과목 키가 올바르지 않거나 중복입니다.');
+    if (!name || name.length > 30) throw bad('과목 이름을 확인하세요.');
+    if (![1, 2, 3].includes(grade)) throw bad('학년은 1~3이어야 합니다.');
+    const r = {};
+    for (const c of ['mid', 'fin', 'perf']) {
+      const v = Number(s.r && s.r[c]);
+      if (!isFinite(v) || v < 0 || v > 100) throw bad(`${name}: 반영비율을 확인하세요.`);
+      r[c] = v;
+    }
+    if (Math.abs(r.mid + r.fin + r.perf - 100) > 1e-9) throw bad(`${name}: 반영비율 합계가 100%가 아닙니다.`);
+    const items = [];
+    for (const it of (Array.isArray(s.items) ? s.items : [])) {
+      const n = String(it && it.n || '').trim(), m = Number(it && it.m);
+      if (!n || n.length > 100 || !isFinite(m) || m <= 0 || m > 1000) throw bad(`${name}: 수행평가 세부영역을 확인하세요.`);
+      items.push({ n, m });
+    }
+    if (items.length > 20) throw bad(`${name}: 세부영역은 20개까지입니다.`);
+    keys.add(key); out.push({ key, grade, name, r, items });
+  }
+  return out;
+}
+function numCheck(x, max, label) {
+  const n = Number(x);
+  if (x === null || x === '' || !isFinite(n) || n < 0 || n > max) throw bad(`${label}: 0~${max} 사이의 숫자여야 합니다.`);
+  return Math.round(n * 100) / 100;
+}
+function sanitizeScore(sub, v) {
+  const out = {};
+  if (!v || typeof v !== 'object') return out;
+  for (const sem of ['1', '2']) {
+    const d = v[sem]; if (!d || typeof d !== 'object') continue;
+    const o = {};
+    if (sRatio(sub, 'mid') > 0 && d.mid != null) o.mid = numCheck(d.mid, 100, '중간고사');
+    if (sRatio(sub, 'fin') > 0 && d.fin != null) o.fin = numCheck(d.fin, 100, '기말고사');
+    const pd = {};
+    sItems(sub).forEach((it, i) => { const x = d.pd && d.pd['p' + i]; if (x != null) pd['p' + i] = numCheck(x, Number(it.m), it.n); });
+    if (Object.keys(pd).length) o.pd = pd;
+    if (Object.keys(o).length) out[sem] = o;
+  }
+  return out;
+}
+function checkNewPassword(pw, username) {
+  if (typeof pw !== 'string' || pw.length < 6 || pw.length > 100) throw bad('비밀번호는 6자 이상이어야 합니다.');
+  if (pw === username) throw bad('비밀번호는 아이디와 달라야 합니다.');
+}
+const publicUser = u => ({ id: u.id, username: u.username, name: u.name, role: u.role, grade: u.role === 'student' ? gradeOfUser(u) : undefined, subjects: u.role === 'teacher' ? (u.subjects || []) : undefined });
+
+/* ----- 세션 ----- */
+function setSession(uid) {
+  memSession = uid ? { uid, exp: Date.now() + SESSION_MS } : null;
+  try { if (uid) sessionStorage.setItem(SS_KEY, JSON.stringify(memSession)); else sessionStorage.removeItem(SS_KEY); } catch (e) { }
+}
+function currentUser() {
+  let s = memSession;
+  try { const t = sessionStorage.getItem(SS_KEY); if (t) s = JSON.parse(t); } catch (e) { }
+  if (!s || s.exp < Date.now()) return null;
+  return db.users[s.uid] || null;
+}
+const fails = new Map();
+function throttle(key) { const f = fails.get(key); if (f && f.until > Date.now()) throw bad('시도가 너무 많습니다. 잠시 후 다시 시도하세요.', 429); }
+function noteFail(key) { const f = fails.get(key) || { n: 0, until: 0 }; f.n++; if (f.n >= 8) { f.until = Date.now() + 10 * 60 * 1000; f.n = 0; } fails.set(key, f); }
+
+/* ----- API (서버 대신 브라우저에서 같은 규칙으로 처리) ----- */
+async function api(method, url, body) {
+  db = loadDb();
+  try { return await route(method, new URL(url, 'http://local'), body || {}); }
+  catch (e) { if (e instanceof HttpError) { const err = new Error(e.message); err.status = e.status; throw err; } throw e; }
+}
+async function route(method, u, body) {
+  const p = u.pathname;
+  if (method === 'GET' && p === '/api/public') return { hasAdmin: hasAdmin(), openStudentSignup: db.settings.openStudentSignup, storageOk };
+
+  if (method === 'POST' && p === '/api/signup') {
+    throttle('signup');
+    const role = body.role, username = String(body.username || '').trim(), name = String(body.name || '').trim();
+    if (!['student', 'teacher', 'admin'].includes(role)) throw bad('가입 유형이 올바르지 않습니다.');
+    if (!name || name.length > 30) throw bad('이름을 입력하세요.');
+    checkNewPassword(body.password, username);
+    let user;
+    if (role === 'student') {
+      if (!ID_RE.test(username)) throw bad('학번은 영문·숫자·-·_ 20자 이내로 입력하세요.');
+      const ex = findByUsername(username);
+      if (ex) {
+        if (ex.role !== 'student') throw bad('사용할 수 없는 학번입니다.');
+        if (ex.hash) throw bad('이미 가입된 학번입니다. 비밀번호를 잊었다면 관리자에게 문의하세요.', 409);
+        if (ex.name !== name) { noteFail('signup'); throw bad('학생 명단의 이름과 일치하지 않습니다.', 403); }
+        Object.assign(ex, await hashPw(body.password), { registeredAt: Date.now() });
+        user = ex;
+      } else {
+        if (!db.settings.openStudentSignup) throw bad('학생 명단에 없는 학번입니다. 관리자에게 명단 등록을 요청하세요.', 403);
+        const grade = [1, 2, 3].includes(Number(body.grade)) ? Number(body.grade) : autoGrade(username);
+        if (!grade) throw bad('학년을 선택하세요.');
+        user = { id: username.toLowerCase(), username, name, role: 'student', grade, ...(await hashPw(body.password)), createdAt: Date.now() };
+        db.users[user.id] = user;
+      }
+    } else {
+      if (!STAFF_RE.test(username)) throw bad('아이디는 영문·숫자·._- 3~20자로 입력하세요.');
+      const need = role === 'admin' ? db.settings.adminCode : db.settings.teacherCode;
+      if (String(body.code || '').trim().toUpperCase() !== String(need).toUpperCase()) { noteFail('signup'); throw bad(role === 'admin' ? '관리자 코드가 올바르지 않습니다.' : '교사 코드가 올바르지 않습니다.', 403); }
+      if (findByUsername(username)) throw bad('이미 사용 중인 아이디입니다.', 409);
+      const id = 'u' + randHex(6);
+      user = { id, username, name, role, ...(await hashPw(body.password)), createdAt: Date.now() };
+      if (role === 'teacher') user.subjects = (SEED_TEACHERS[name] || []).filter(k => subjectByKey(k));
+      db.users[id] = user;
+    }
+    persist(); setSession(user.id);
+    return { ok: true };
+  }
+
+  if (method === 'POST' && p === '/api/login') {
+    const username = String(body.username || '').trim(), key = 'login|' + username.toLowerCase();
+    throttle(key);
+    const user = findByUsername(username);
+    if (!(await checkPw(user, body.password))) { noteFail(key); throw bad('아이디 또는 비밀번호가 올바르지 않습니다.', 401); }
+    fails.delete(key); setSession(user.id);
+    return { ok: true };
+  }
+
+  const me = currentUser();
+  if (!me) throw bad('로그인이 필요합니다.', 401);
+  const staff = isStaff(me), admin = me.role === 'admin';
+  const needStaff = () => { if (!staff) throw bad('권한이 없습니다.', 403); };
+  const needAdmin = () => { if (!admin) throw bad('관리자만 사용할 수 있습니다.', 403); };
+
+  if (method === 'POST' && p === '/api/logout') { setSession(null); return { ok: true }; }
+
+  if (method === 'GET' && p === '/api/bootstrap') {
+    const out = { me: publicUser(me), subjects: db.subjects };
+    if (staff) out.students = Object.values(db.users).filter(x => x.role === 'student').map(x => ({ id: x.id, username: x.username, name: x.name, grade: gradeOfUser(x), registered: !!x.hash }));
+    if (admin) {
+      out.staff = Object.values(db.users).filter(isStaff).map(x => ({ id: x.id, username: x.username, name: x.name, role: x.role, subjects: x.subjects || [] }));
+      out.settings = { adminCode: db.settings.adminCode, teacherCode: db.settings.teacherCode, openStudentSignup: db.settings.openStudentSignup };
+    }
+    return out;
+  }
+
+  if (method === 'POST' && p === '/api/password') {
+    if (!(await checkPw(me, body.current))) throw bad('현재 비밀번호가 올바르지 않습니다.', 403);
+    checkNewPassword(body.next, me.username);
+    Object.assign(me, await hashPw(body.next)); persist();
+    return { ok: true };
+  }
+
+  if (method === 'GET' && p === '/api/my-scores') {
+    if (me.role !== 'student') throw bad('학생만 사용할 수 있습니다.', 403);
+    const out = {};
+    for (const s of db.subjects) { const d = db.scores[me.id + '__' + s.key]; if (d) out[me.id + '__' + s.key] = d.v; }
+    return { scores: out };
+  }
+  if (method === 'GET' && p === '/api/scores') {
+    needStaff();
+    const subject = u.searchParams.get('subject'), grade = Number(u.searchParams.get('grade'));
+    let keys;
+    if (subject) { if (!subjectByKey(subject)) throw bad('없는 과목입니다.', 404); keys = new Set([subject]); }
+    else if ([1, 2, 3].includes(grade)) keys = new Set(db.subjects.filter(s => s.grade === grade).map(s => s.key));
+    else throw bad('과목 또는 학년을 지정하세요.');
+    const out = {};
+    for (const [id, d] of Object.entries(db.scores)) { if (keys.has(id.split('__')[1])) out[id] = d.v; }
+    return { scores: out };
+  }
+  if (method === 'PUT' && p === '/api/scores') {
+    needStaff();
+    const sub = subjectByKey(String(body.subject || ''));
+    if (!sub) throw bad('없는 과목입니다.', 404);
+    if (!admin && !(me.subjects || []).includes(sub.key)) throw bad('담당 과목이 아닙니다.', 403);
+    const entries = body.entries && typeof body.entries === 'object' ? Object.entries(body.entries) : [];
+    if (!entries.length || entries.length > 1000) throw bad('저장할 항목이 없거나 너무 많습니다.');
+    const clean = [];
+    for (const [sid, v] of entries) {
+      const st = db.users[String(sid).toLowerCase()];
+      if (!st || st.role !== 'student' || gradeOfUser(st) !== sub.grade) throw bad(`학번 ${sid}: 이 과목 학년의 학생이 아닙니다.`);
+      clean.push([st.id, sanitizeScore(sub, v)]);
+    }
+    for (const [sid, v] of clean) db.scores[sid + '__' + sub.key] = { v, updatedAt: Date.now(), by: me.id };
+    persist();
+    return { saved: clean.length };
+  }
+
+  if (p.startsWith('/api/admin/')) {
+    needAdmin();
+    if (method === 'POST' && p === '/api/admin/students') {
+      const list = Array.isArray(body.list) ? body.list : [];
+      if (!list.length || list.length > 1000) throw bad('추가할 학생이 없거나 너무 많습니다.');
+      let added = 0, skipped = 0;
+      for (const it of list) {
+        const id = String(it && it.id || '').trim(), name = String(it && it.name || '').trim();
+        const grade = [1, 2, 3].includes(Number(it && it.grade)) ? Number(it.grade) : autoGrade(id);
+        if (!ID_RE.test(id) || !name || name.length > 30 || !grade || findByUsername(id)) { skipped++; continue; }
+        db.users[id.toLowerCase()] = { id: id.toLowerCase(), username: id, name, role: 'student', grade, createdAt: Date.now() };
+        added++;
+      }
+      persist(); return { added, skipped };
+    }
+    const m = p.match(/^\/api\/admin\/users\/([^/]+)(?:\/(reset|subjects))?$/);
+    if (m) {
+      const key = decodeURIComponent(m[1]), t = db.users[key.toLowerCase()] || db.users[key];
+      if (!t) throw bad('없는 계정입니다.', 404);
+      const sub = m[2];
+      if (method === 'PATCH' && !sub) {
+        if (body.name != null) { const n = String(body.name).trim(); if (!n || n.length > 30) throw bad('이름을 확인하세요.'); t.name = n; }
+        if (body.grade != null) { if (t.role !== 'student' || ![1, 2, 3].includes(Number(body.grade))) throw bad('학년을 확인하세요.'); t.grade = Number(body.grade); }
+        persist(); return { ok: true };
+      }
+      if (method === 'DELETE' && !sub) {
+        if (t.id === me.id) throw bad('본인 계정은 삭제할 수 없습니다.');
+        if (t.role === 'admin' && Object.values(db.users).filter(x => x.role === 'admin').length <= 1) throw bad('마지막 관리자는 삭제할 수 없습니다.');
+        if (t.role === 'student') for (const k of Object.keys(db.scores)) if (k.startsWith(t.id + '__')) delete db.scores[k];
+        delete db.users[t.id]; persist(); return { ok: true };
+      }
+      if (method === 'POST' && sub === 'reset') {
+        const temp = randomTemp(); Object.assign(t, await hashPw(temp)); persist(); return { temp };
+      }
+      if (method === 'PUT' && sub === 'subjects') {
+        if (t.role !== 'teacher') throw bad('교사 계정만 담당 과목을 지정할 수 있습니다.');
+        t.subjects = [...new Set((Array.isArray(body.subjects) ? body.subjects.map(String) : []).filter(k => subjectByKey(k)))];
+        persist(); return { ok: true };
+      }
+    }
+    if (method === 'PUT' && p === '/api/admin/subjects') { db.subjects = validateSubjects(body.subjects); persist(); return { ok: true }; }
+    if (method === 'PUT' && p === '/api/admin/settings') {
+      const s = db.settings;
+      for (const k of ['adminCode', 'teacherCode']) {
+        if (body[k] != null) { const v = String(body[k]).trim().toUpperCase(); if (!/^[A-Z0-9]{6,20}$/.test(v)) throw bad('코드는 영문 대문자·숫자 6~20자로 입력하세요.'); s[k] = v; }
+      }
+      if (typeof body.openStudentSignup === 'boolean') s.openStudentSignup = body.openStudentSignup;
+      persist(); return { ok: true };
+    }
+    if (method === 'GET' && p === '/api/admin/export') return { data: db };
+    if (method === 'POST' && p === '/api/admin/import') {
+      const d = body.data;
+      if (!d || typeof d !== 'object' || typeof d.users !== 'object' || typeof d.scores !== 'object' || !Array.isArray(d.subjects)) throw bad('백업 파일 형식이 올바르지 않습니다.');
+      if (!Object.values(d.users).some(x => x && x.role === 'admin')) throw bad('관리자 계정이 없는 백업 파일입니다.');
+      d.subjects = validateSubjects(d.subjects); db = d; persist(); setSession(null);
+      return { ok: true };
+    }
+  }
+  throw bad('요청을 찾을 수 없습니다.', 404);
+}
+
 /* ===== 기본 도구 ===== */
 const $ = s => document.querySelector(s);
 function h(tag, attrs, ...kids) {
@@ -266,35 +634,39 @@ function toast(t) {
   const old = $('.toast'); if (old) old.remove();
   const e = h('div', { class: 'toast', role: 'status' }, t);
   document.body.append(e);
-  setTimeout(() => e.remove(), 3200);
+  setTimeout(() => e.remove(), 3500);
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+function modal(title, ...body) {
+  const bg = h('div', { class: 'modalbg', onclick: e => { if (e.target === bg) bg.remove(); } },
+    h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' }, h('h3', {}, title), body,
+      h('div', { style: 'text-align:right;margin-top:6px' }, h('button', { class: 'btn primary', onclick: () => bg.remove() }, '확인'))));
+  document.body.append(bg);
+}
 
 /* ===== 상태 ===== */
-const INIT_PW = '1234';                                // 교사 초기 비밀번호
-let db = null, user = null, canEdit = false, canWrite = null, loaded = 0;
-let config = null, adminCfg = null, teachers = {}, students = {}, scores = {};
-let session = null, tab = 'entry', pending = false;
+let me = null, subjects = [], students = {}, staff = [], settings = null, scores = {};
+let tab = 'entry', renderSeq = 0;
 let entKey = null, entSem = '1', draft = {}, draftKey = null;
 const dirtyIds = new Set();
 let ovGrade = 1, ovKey = 'all', ovSem = '1';
 
 /* 과목: {key,name,grade,r:{mid,fin,perf}(반영비율 %),items:[{n,m}](수행 세부영역·영역만점)} */
-const subjList = () => (config && Array.isArray(config.subjects) ? config.subjects : []).filter(x => x && x.key && x.name && x.grade);
+const subjList = () => subjects;
 const ratio = (s, c) => Number(s.r && s.r[c]) || 0;
 const itemsOf = s => ratio(s, 'perf') > 0 ? (Array.isArray(s.items) && s.items.length ? s.items : [{ n: '수행평가', m: 100 }]) : [];
 const rawPerfMax = s => itemsOf(s).reduce((p, i) => p + Number(i.m), 0);
 const ratioSum = s => ratio(s, 'mid') + ratio(s, 'fin') + ratio(s, 'perf');
 const sortedIds = () => Object.keys(students).sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
-const sortedTeachers = () => Object.keys(teachers).sort((a, b) => teachers[a].name.localeCompare(teachers[b].name, 'ko'));
 const clone = o => JSON.parse(JSON.stringify(o || {}));
-const sdoc = (sid, key) => scores[sid + '__' + key]?.v;
+const sdoc = (sid, key) => scores[sid + '__' + key];
+const autoGrade = id => { const f = Number(String(id)[0]); return f >= 1 && f <= 3 ? f : null; };
 const gradeOf = sid => {
   const g = Number(students[sid]?.grade);
-  if (g >= 1 && g <= 3) return g;
-  const f = Number(String(sid)[0]); return f >= 1 && f <= 3 ? f : null;
+  return g >= 1 && g <= 3 ? g : autoGrade(sid);
 };
 const gradeSubjects = g => subjList().filter(s => s.grade === g);
+const gradeLabel = g => g + '학년';
 
 /* ===== 계산 (지필 100점 → 반영비율 환산, 수행 영역만점 합 → 반영비율 환산) ===== */
 const isNum = x => typeof x === 'number' && isFinite(x);
@@ -314,195 +686,148 @@ function conv(s, src, sem) {
   return { mid, fin, perf, praw, total: parts.length ? parts.reduce((p, c) => p + c, 0) : null };
 }
 
-/* ===== 암호 ===== */
-async function sha(pw, salt) {
-  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pw));
-  return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('');
+/* ===== 데이터 불러오기 ===== */
+async function bootstrap() {
+  const d = await api('GET', '/api/bootstrap');
+  me = d.me; subjects = d.subjects || [];
+  students = {}; (d.students || []).forEach(s => { students[s.id] = s; });
+  staff = d.staff || []; settings = d.settings || null;
 }
-const newSalt = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join('');
+async function loadScores(q) {
+  const d = await api('GET', '/api/scores?' + new URLSearchParams(q));
+  scores = d.scores || {};
+}
+async function loadMyScores() { scores = (await api('GET', '/api/my-scores')).scores || {}; }
 
-/* ===== 데이터 연결 ===== */
-async function init() {
-  const timer = setTimeout(() => { $('#lbtn').textContent = '데이터를 불러오지 못했습니다'; }, 10000);
-  try { db = await claude.use('db'); user = await claude.use('user'); } catch (e) { db = null; }
-  if (!db) {
-    clearTimeout(timer);
-    $('#lbtn').textContent = '이 화면에서는 사용할 수 없습니다 (로그인된 Claude 계정으로 열어 주세요)';
-    return;
-  }
-  try { canEdit = !!(await user?.canEdit()); } catch (e) { canEdit = false; }
-  try { canWrite = user ? await user.can('data.write') : null; } catch (e) { canWrite = null; }
-  const first = { c: true, a: true, t: true, s: true, sc: true };
-  const err = e => { clearTimeout(timer); $('#lbtn').textContent = '데이터 오류: ' + (e && e.code || '알 수 없음'); };
-  const step = k => {
-    if (first[k]) { first[k] = false; loaded++; if (loaded === 5) { clearTimeout(timer); onReady(); } }
-    else afterData();
-  };
-  db.doc('config/main').onSnapshot(s => { config = s.exists ? s.data() : null; step('c'); }, err);
-  db.doc('config/teacher').onSnapshot(s => { adminCfg = s.exists ? s.data() : null; step('a'); }, err);
-  db.collection('teachers').onSnapshot(q => { teachers = {}; q.docs.forEach(d => teachers[d.id] = d.data()); step('t'); }, err);
-  db.collection('students').onSnapshot(q => { students = {}; q.docs.forEach(d => students[d.id] = d.data()); step('s'); }, err);
-  db.collection('scores').onSnapshot(q => { scores = {}; q.docs.forEach(d => scores[d.id] = d.data()); step('sc'); }, err);
-}
-function onReady() { restoreSession(); applyRole(loginRole); afterData(); }
-function afterData() {
-  if (loaded < 5) return;
-  updateLoginView();
-  if (session) {
-    if (session.role === 'student' && !students[session.id]) { logout(); return; }
-    if (session.role === 'teacher' && !teachers[session.id]) { logout(); return; }
-    requestRender();
+/* ===== 로그인 / 회원가입 화면 ===== */
+let suRole = 'student', pub = { hasAdmin: true, openStudentSignup: false };
+function showAuth(which) {
+  $('#loginView').hidden = false; $('#app').hidden = true;
+  $('#logout').hidden = true; $('#who').hidden = true;
+  $('#loginForm').hidden = which !== 'login'; $('#signupForm').hidden = which !== 'signup';
+  if (which === 'signup') applySuRole(suRole);
+  else {
+    try { const sv = localStorage.getItem('gradeLastId'); if (sv) { $('#lid').value = sv; $('#remember').checked = true; } } catch (e) { }
+    ($('#lid').value ? $('#lpw') : $('#lid')).focus();
   }
 }
-function updateLoginView() {
-  const b = $('#lbtn');
-  if (!busy) { b.disabled = false; b.textContent = '로그인'; }
-  const adm = loginRole === 'admin';
-  $('#setupBox').hidden = !(adm && !adminCfg && canEdit);
-  $('#noTeacher').hidden = !(adm && !adminCfg && !canEdit);
+async function refreshPublic() { try { pub = await api('GET', '/api/public'); } catch (e) { } }
+function applySuRole(r) {
+  suRole = r;
+  document.querySelectorAll('#signupForm .seg button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.role === r)));
+  const st = r === 'student';
+  $('#suIdLabel').textContent = st ? '학번' : '아이디 (영문·숫자 3~20자)';
+  $('#suId').placeholder = st ? '예: 20101' : '예: hong2026';
+  $('#suGradeBox').hidden = !(st && pub.openStudentSignup);
+  $('#suCodeBox').hidden = st;
+  $('#suCodeLabel').textContent = r === 'admin' ? '관리자 코드' : '교사 코드';
+  $('#suSub').textContent = st ? '학생 명단에 등록된 학번과 이름으로 가입합니다.' : r === 'teacher' ? '교사 코드를 받은 선생님만 가입할 수 있습니다.' : '관리자 코드가 있어야 가입할 수 있습니다.';
+  $('#suHint').textContent = st
+    ? (pub.openStudentSignup ? '학번이 명단에 없어도 가입할 수 있습니다(관리자가 허용한 상태).' : '명단에 없는 학번이면 관리자에게 등록을 요청하세요. 이미 등록된 학생은 학번과 이름이 명단과 같아야 합니다.')
+    : r === 'teacher' ? '가입 후 담당 과목이 자동 연결되지 않으면 관리자에게 지정을 요청하세요.' : '관리자 코드는 이 HTML 파일 맨 위 CONFIG의 ADMIN_CODE 값입니다(기본 ADMIN2026). 관리자가 만들어진 뒤에는 관리자 화면에서 바꿀 수 있습니다.';
+  $('#noAdmin').hidden = pub.hasAdmin;
+  $('#smsg').textContent = '';
 }
-let loginRole = 'student', busy = false;
-const ROLE = {
-  student: { label: '학번', ph: '예: 20101', sub: '학번과 비밀번호를 입력하세요.', hint: '학생의 처음 비밀번호는 학번과 같습니다. 잊었다면 관리자에게 초기화를 요청하세요.' },
-  teacher: { label: '이름', ph: '예: 홍길동', sub: '이름과 비밀번호를 입력하세요.', hint: '교사의 처음 비밀번호는 1234입니다. 로그인 후 “내 계정”에서 바꿀 수 있습니다.' },
-  admin: { sub: '관리자 비밀번호를 입력하세요.', hint: '관리자 기능은 이 페이지의 편집 권한이 있는 Claude 계정에서만 사용할 수 있습니다.' }
-};
-function applyRole(r) {
-  loginRole = r;
-  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.role === r)));
-  const R = ROLE[r];
-  $('#idField').hidden = r === 'admin';
-  if (r !== 'admin') { $('#idLabel').textContent = R.label; $('#lid').placeholder = R.ph; }
-  $('#roleSub').textContent = R.sub; $('#roleHint').textContent = R.hint;
-  $('#lmsg').textContent = '';
-  try { const sv = JSON.parse(localStorage.getItem('gradeLastId') || 'null'); $('#lid').value = sv && sv.role === r ? sv.id : ''; $('#remember').checked = !!(sv && sv.role === r); } catch (e) { }
-  updateLoginView();
-  (r === 'admin' ? $('#lpw') : $('#lid')).focus();
+function fail(formId, msgId, t) {
+  $(msgId).textContent = t;
+  const f = $(formId); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
 }
-document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => applyRole(b.dataset.role)));
-$('#eye').addEventListener('click', () => {
-  const p = $('#lpw'), show = p.type === 'password';
-  p.type = show ? 'text' : 'password'; $('#eye').setAttribute('aria-pressed', String(show)); $('#eye').setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
-});
+document.querySelectorAll('#signupForm .seg button').forEach(b => b.addEventListener('click', () => applySuRole(b.dataset.role)));
+document.querySelectorAll('.eye').forEach(b => b.addEventListener('click', () => {
+  const p = document.getElementById(b.dataset.eye), show = p.type === 'password';
+  p.type = show ? 'text' : 'password'; b.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+}));
 $('#lpw').addEventListener('keyup', e => { $('#caps').hidden = !(e.getModifierState && e.getModifierState('CapsLock')); });
 $('#lpw').addEventListener('blur', () => { $('#caps').hidden = true; });
-function loginFail(t) { $('#lmsg').textContent = t; const f = $('#loginForm'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
+$('#toSignup').addEventListener('click', async () => { await refreshPublic(); showAuth('signup'); });
+$('#toLogin').addEventListener('click', () => showAuth('login'));
 
-/* ===== 로그인 ===== */
-function restoreSession() {
-  try {
-    const s = JSON.parse(sessionStorage.getItem('gradeSession2') || 'null');
-    if (!s) return;
-    const ok = s.role === 'admin' ? (adminCfg && canEdit) : s.role === 'teacher' ? teachers[s.id] : students[s.id];
-    if (ok) { session = s; setDefaultTab(); showApp(); }
-  } catch (e) { /* 저장소를 쓸 수 없는 경우 무시 */ }
+function setBusy(btn, on, label) {
+  btn.disabled = on; btn.textContent = '';
+  if (on) btn.append(h('span', { class: 'spin' }), '확인 중…'); else btn.textContent = label;
 }
-function setDefaultTab() { tab = session.role === 'student' ? 'mine' : 'entry'; }
-function startSession(s) {
-  session = s;
-  try { sessionStorage.setItem('gradeSession2', JSON.stringify(s)); } catch (e) { }
-  setDefaultTab(); showApp();
-}
-function whoLabel() {
-  if (session.role === 'admin') return '관리자';
-  if (session.role === 'teacher') return (teachers[session.id]?.name || '') + ' 선생님';
-  return (students[session.id]?.name || session.id) + ' · ' + session.id;
-}
-function showApp() {
-  $('#loginView').hidden = true;
-  $('#app').hidden = false;
-  $('#logout').hidden = false;
-  const w = $('#who'); w.hidden = false; w.textContent = whoLabel();
-  render();
-}
-function logout() {
-  session = null; dirtyIds.clear(); draftKey = null;
-  try { sessionStorage.removeItem('gradeSession2'); } catch (e) { }
-  $('#app').hidden = true; $('#loginView').hidden = false;
-  $('#logout').hidden = true; $('#who').hidden = true;
-  $('#lpw').value = ''; $('#lmsg').textContent = '';
-  if (loaded >= 5) applyRole(loginRole);
-}
-$('#logout').addEventListener('click', async () => { await saveDraft(); logout(); });
 $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault();
-  if (busy) return;
-  const pw = $('#lpw').value, id = loginRole === 'admin' ? 'admin' : $('#lid').value.trim();
+  const btn = $('#lbtn'), username = $('#lid').value.trim();
   $('#lmsg').textContent = '';
-  if (!id) { loginFail(loginRole === 'student' ? '학번을 입력하세요.' : '이름을 입력하세요.'); return; }
-  const bad = loginRole === 'student' ? '학번 또는 비밀번호가 올바르지 않습니다.' : loginRole === 'teacher' ? '이름 또는 비밀번호가 올바르지 않습니다.' : '비밀번호가 올바르지 않습니다.';
-  busy = true; const b = $('#lbtn'); b.disabled = true; b.textContent = ''; b.append(h('span', { class: 'spin' }), '확인 중…');
-  const done = () => { busy = false; updateLoginView(); };
+  setBusy(btn, true);
   try {
-    let ok = null;
-    if (loginRole === 'admin') {
-      if (!adminCfg) { loginFail('관리자 계정이 아직 만들어지지 않았습니다.'); return done(); }
-      if (await sha(pw, adminCfg.salt) !== adminCfg.hash) { loginFail(bad); return done(); }
-      if (!canEdit) { loginFail('관리자 기능은 이 페이지의 편집 권한이 있는 계정에서만 쓸 수 있습니다.'); return done(); }
-      ok = { role: 'admin', id: 'admin' };
-    } else if (loginRole === 'student') {
-      const s = students[id];
-      if (!s || await sha(pw, s.salt) !== s.hash) { loginFail(bad); return done(); }
-      ok = { role: 'student', id };
-    } else {
-      const tid = Object.keys(teachers).find(k => teachers[k].name === id);
-      if (!tid || await sha(pw, teachers[tid].salt) !== teachers[tid].hash) { loginFail(bad); return done(); }
-      if (canWrite === false) { loginFail('점수를 저장하려면 이 페이지에 대한 Contributor(참여자) 이상 권한이 필요합니다. 관리자에게 초대를 요청하세요.'); return done(); }
-      ok = { role: 'teacher', id: tid };
-    }
-    try {
-      if (loginRole !== 'admin' && $('#remember').checked) localStorage.setItem('gradeLastId', JSON.stringify({ role: loginRole, id }));
-      else localStorage.removeItem('gradeLastId');
-    } catch (e) { }
-    busy = false; updateLoginView(); startSession(ok);
-  } catch (err) { loginFail('로그인 중 오류가 발생했습니다.'); done(); }
+    await api('POST', '/api/login', { username, password: $('#lpw').value });
+    try { if ($('#remember').checked) localStorage.setItem('gradeLastId', username); else localStorage.removeItem('gradeLastId'); } catch (er) { }
+    $('#lpw').value = '';
+    await enterApp();
+  } catch (err) { fail('#loginForm', '#lmsg', err.message); }
+  setBusy(btn, false, '로그인');
 });
-$('#tsetup').addEventListener('click', async () => {
-  const pw = $('#tpw').value;
-  if (pw.length < 4) { $('#lmsg').textContent = '비밀번호는 4자 이상이어야 합니다.'; return; }
+$('#signupForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('#sbtn'); $('#smsg').textContent = '';
+  const pw = $('#suPw').value;
+  if (pw !== $('#suPw2').value) { fail('#signupForm', '#smsg', '비밀번호가 서로 다릅니다.'); return; }
+  setBusy(btn, true);
   try {
-    const salt = newSalt();
-    await db.doc('config/teacher').set({ salt, hash: await sha(pw, salt), createdAt: Date.now() });
-    $('#lmsg').textContent = ''; $('#tpw').value = '';
-    toast('관리자 계정을 만들었습니다. 위에 비밀번호를 입력해 로그인하세요.');
-  } catch (e) { $('#lmsg').textContent = '저장하지 못했습니다. 편집 권한을 확인해 주세요.'; }
+    await api('POST', '/api/signup', {
+      role: suRole, username: $('#suId').value.trim(), name: $('#suName').value.trim(), password: pw,
+      grade: $('#suGrade').value ? Number($('#suGrade').value) : undefined, code: $('#suCode').value.trim()
+    });
+    $('#suPw').value = ''; $('#suPw2').value = ''; $('#suCode').value = '';
+    await enterApp(); toast('가입이 완료되었습니다.');
+  } catch (err) { fail('#signupForm', '#smsg', err.message); }
+  setBusy(btn, false, '가입하기');
 });
 
+async function enterApp() {
+  await bootstrap();
+  dirtyIds.clear(); draftKey = null;
+  tab = me.role === 'student' ? 'mine' : 'entry';
+  $('#loginView').hidden = true; $('#app').hidden = false;
+  $('#logout').hidden = false;
+  const w = $('#who'); w.hidden = false;
+  w.textContent = me.role === 'admin' ? `관리자 · ${me.name}` : me.role === 'teacher' ? `${me.name} 선생님` : `${me.name} · ${me.username}`;
+  await render();
+}
+async function logout(silent) {
+  if (!silent) { await saveDraft(); try { await api('POST', '/api/logout', {}); } catch (e) { } }
+  me = null; scores = {}; dirtyIds.clear(); draftKey = null;
+  await refreshPublic(); showAuth('login');
+}
+$('#logout').addEventListener('click', () => logout(false));
+
 /* ===== 화면 그리기 ===== */
-function blocked() {
-  if (dirtyIds.size) return true;
-  const a = document.activeElement;
-  return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.closest('#view') && a.value !== '');
-}
-function requestRender() {
-  if (blocked()) { pending = true; return; }
-  pending = false; render();
-}
-document.addEventListener('focusout', () => {
-  if (pending) setTimeout(() => { if (pending && !blocked()) requestRender(); }, 80);
-});
 function tabList() {
-  if (session.role === 'admin') return [['entry', '성적 입력'], ['overview', '전체 현황'], ['students', '학생 관리'], ['setup', '과목·교사 설정']];
-  if (session.role === 'teacher') return [['entry', '성적 입력'], ['overview', '전체 현황'], ['account', '내 계정']];
-  return [['mine', '내 성적']];
+  if (me.role === 'admin') return [['entry', '성적 입력'], ['overview', '전체 현황'], ['students', '학생 관리'], ['setup', '과목·교사 설정'], ['account', '내 계정']];
+  if (me.role === 'teacher') return [['entry', '성적 입력'], ['overview', '전체 현황'], ['account', '내 계정']];
+  return [['mine', '내 성적'], ['account', '내 계정']];
 }
-function render() {
-  if (!session) return;
+async function render(refresh) {
+  if (!me) return;
+  const seq = ++renderSeq;
   const nav = $('#tabs'); nav.textContent = '';
   tabList().forEach(([k, label]) => nav.append(h('button', {
     class: 'tab', role: 'tab', 'aria-selected': String(k === tab),
-    onclick: async () => { if (!(await saveDraft())) return; tab = k; render(); }
+    onclick: async () => { if (!(await saveDraft())) return; tab = k; render(true); }
   }, label)));
-  const v = $('#view'); v.textContent = '';
-  if (session.role === 'student') v.append(viewStudent(session.id));
-  else if (tab === 'entry') v.append(viewEntry());
-  else if (tab === 'overview') v.append(viewOverview());
-  else if (tab === 'students') v.append(viewStudents());
-  else if (tab === 'setup') v.append(viewSetup());
-  else v.append(viewAccount());
+  try {
+    if (refresh) await bootstrap();
+    let node;
+    if (tab === 'mine') { await loadMyScores(); node = viewStudent(); }
+    else if (tab === 'entry') node = await viewEntry(seq);
+    else if (tab === 'overview') {
+      if (!gradeSubjects(ovGrade).length && ![1, 2, 3].every(g => !gradeSubjects(g).length)) ovGrade = [1, 2, 3].find(g => gradeSubjects(g).length);
+      await loadScores({ grade: ovGrade }); node = viewOverview();
+    }
+    else if (tab === 'students') node = viewStudents();
+    else if (tab === 'setup') node = viewSetup();
+    else node = viewAccount();
+    if (seq !== renderSeq) return;
+    const v = $('#view'); v.textContent = ''; v.append(node);
+  } catch (e) {
+    if (e.status === 401) { toast('로그인이 만료되었습니다. 다시 로그인하세요.'); await logout(true); return; }
+    if (seq !== renderSeq) return;
+    const v = $('#view'); v.textContent = ''; v.append(h('div', { class: 'card empty' }, e.message));
+  }
 }
 const ratioText = s => [['mid', '중간'], ['fin', '기말'], ['perf', '수행']].filter(([c]) => ratio(s, c) > 0).map(([c, n]) => `${n} ${ratio(s, c)}%`).join(' · ');
-const gradeLabel = g => g + '학년';
 
 /* ----- 학생: 내 성적 ----- */
 function studentSemCard(id, sem, subs) {
@@ -523,12 +848,12 @@ function studentSemCard(id, sem, subs) {
       h('thead', {}, h('tr', {}, h('th', { style: 'text-align:left' }, '과목'), h('th', {}, '중간고사'), h('th', {}, '기말고사'), h('th', {}, '수행평가'), h('th', {}, '합계'))),
       h('tbody', {}, rows), h('tfoot', {}, foot))));
 }
-function viewStudent(id) {
-  const g = gradeOf(id), subs = g ? gradeSubjects(g) : [];
+function viewStudent() {
+  const id = me.id, g = me.grade, subs = g ? gradeSubjects(g) : [];
   if (!subs.length) return h('div', { class: 'card empty' }, g ? '이 학년의 과목이 아직 설정되지 않았습니다.' : '학년 정보가 없습니다. 관리자에게 문의하세요.');
   const tot = sem => mean(subs.map(s => conv(s, sdoc(id, s.key), sem).total));
   const s1 = tot('1'), s2 = tot('2');
-  const any = Object.keys(scores).some(k => k.startsWith(id + '__'));
+  const any = Object.keys(scores).length > 0;
   return h('div', {},
     h('div', { class: 'sum' },
       h('div', {}, h('small', {}, '학년'), h('b', {}, g + '학년')),
@@ -543,27 +868,28 @@ function viewStudent(id) {
 /* ----- 교사/관리자: 성적 입력 (과목 하나, 해당 학년 학생 전체) ----- */
 function allowedSubjects() {
   const all = subjList();
-  if (session.role === 'admin') return all;
-  const ks = teachers[session.id]?.subjects || [];
+  if (me.role === 'admin') return all;
+  const ks = me.subjects || [];
   return all.filter(s => ks.includes(s.key));
 }
 async function saveDraft() {
   if (!dirtyIds.size) return true;
-  const key = draftKey; let fail = false;
-  for (const sid of [...dirtyIds]) {
-    try {
-      await db.doc('scores/' + sid + '__' + key).set({ v: draft[sid] || {}, updatedAt: Date.now(), by: session.id });
-      dirtyIds.delete(sid); await sleep(60);
-    } catch (e) { fail = true; break; }
+  const key = draftKey, entries = {};
+  dirtyIds.forEach(sid => { entries[sid] = draft[sid] || {}; });
+  try {
+    await api('PUT', '/api/scores', { subject: key, entries });
+    dirtyIds.clear(); toast('저장했습니다.'); return true;
+  } catch (e) {
+    if (e.status === 401) { await logout(true); return true; }
+    toast(e.message); return false;
   }
-  toast(fail ? '저장하지 못했습니다. 권한을 확인해 주세요.' : '저장했습니다.');
-  return !fail;
 }
-function viewEntry() {
+async function viewEntry(seq) {
   const subs = allowedSubjects();
-  if (!subs.length) return h('div', { class: 'card empty' }, session.role === 'admin' ? '과목이 아직 없습니다. “과목·교사 설정”에서 추가하세요.' : '담당 과목이 지정되지 않았습니다. 관리자에게 문의하세요.');
+  if (!subs.length) return h('div', { class: 'card empty' }, me.role === 'admin' ? '과목이 아직 없습니다. “과목·교사 설정”에서 추가하세요.' : '담당 과목이 지정되지 않았습니다. 관리자에게 문의하세요.');
   if (!entKey || !subs.find(s => s.key === entKey)) entKey = subs[0].key;
   const sub = subs.find(s => s.key === entKey);
+  if (!(dirtyIds.size && draftKey === entKey)) await loadScores({ subject: entKey });
   const ids = sortedIds().filter(id => gradeOf(id) === sub.grade);
   if (draftKey !== entKey || !dirtyIds.size) {
     draft = {}; ids.forEach(id => { draft[id] = clone(sdoc(id, entKey)); }); draftKey = entKey;
@@ -577,7 +903,6 @@ function viewEntry() {
     placeholder: '이름 또는 학번 검색', 'aria-label': '학생 검색', style: 'max-width:200px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)',
     oninput: () => { const q = search.value.trim().toLowerCase(); tb.querySelectorAll('tr').forEach(r => { r.hidden = q && !r.dataset.k.includes(q); }); }
   });
-  /* 입력 칸 정의: 필드 이름, 제목, 만점 */
   const fields = [];
   if (ratio(sub, 'mid') > 0) fields.push({ f: 'mid', t: '중간고사', m: 100, sub: `100점 만점 → ${ratio(sub, 'mid')}%` });
   if (ratio(sub, 'fin') > 0) fields.push({ f: 'fin', t: '기말고사', m: 100, sub: `100점 만점 → ${ratio(sub, 'fin')}%` });
@@ -592,7 +917,7 @@ function viewEntry() {
   ids.forEach(sid => {
     const tot = h('td', { class: 'avg' });
     const setTot = () => { tot.textContent = fmt(conv(sub, draft[sid], entSem).total); };
-    const tr = h('tr', { 'data-k': (sid + ' ' + students[sid].name).toLowerCase() }, h('td', {}, sid), h('th', { scope: 'row' }, students[sid].name));
+    const tr = h('tr', { 'data-k': (sid + ' ' + students[sid].name).toLowerCase() }, h('td', {}, students[sid].username), h('th', { scope: 'row' }, students[sid].name));
     fields.forEach(fd => {
       const cur = getVal(sid, fd.f);
       const inp = h('input', {
@@ -617,10 +942,10 @@ function viewEntry() {
   });
   const body = !fields.length ? h('div', { class: 'empty' }, '이 과목에는 입력할 평가 영역이 없습니다. 설정에서 반영비율을 확인하세요.')
     : ids.length
-      ? h('div', { class: 'tw' }, h('table', { class: 'gt entry' },
+      ? h('div', { class: 'tw' }, h('table', { class: 'gt entrytbl' },
         h('thead', {}, h('tr', {}, h('th', {}, '학번'), h('th', { style: 'text-align:left' }, '이름'),
           fields.map(fd => h('th', { class: fd.perf ? 'perf' : '' }, fd.t, h('span', { class: 'raw' }, fd.sub))), h('th', {}, '환산 합계'))), tb))
-      : h('div', { class: 'empty' }, `${gradeLabel(sub.grade)} 학생이 없습니다. 관리자가 학생을 먼저 추가해야 합니다.`);
+      : h('div', { class: 'empty' }, `${gradeLabel(sub.grade)} 학생이 없습니다. 관리자가 학생 명단을 먼저 등록해야 합니다.`);
   const wrap = h('div', {},
     h('div', { class: 'row', style: 'margin-bottom:14px;max-width:560px' },
       sel(subs.map(s => [s.key, `${gradeLabel(s.grade)} · ${s.name}`]), entKey, async (v, el) => { if (!(await saveDraft())) { el.value = entKey; return; } entKey = v; render(); }, '과목'),
@@ -660,7 +985,7 @@ function viewOverview() {
   }
   const data = ids.map(id => cols(id));
   const rows = ids.map((id, i) => h('tr', {},
-    h('th', { scope: 'row' }, students[id].name, h('small', { class: 'muted' }, ' ' + id)),
+    h('th', { scope: 'row' }, students[id].name, h('small', { class: 'muted' }, ' ' + students[id].username)),
     data[i].map(x => h('td', {}, fmt(x))),
     withAvg ? h('td', { class: 'avg' }, fmt(mean(data[i]))) : null));
   const colM = heads.map((_, j) => mean(data.map(r => r[j])));
@@ -668,7 +993,7 @@ function viewOverview() {
   const copy = h('button', {
     class: 'btn sm', onclick: async () => {
       const lines = [['이름', '학번', ...heads, ...(withAvg ? ['평균'] : [])].join('\t')];
-      ids.forEach((id, i) => lines.push([students[id].name, id, ...data[i].map(x => x == null ? '' : fmt(x)), ...(withAvg ? [mean(data[i]) == null ? '' : fmt(mean(data[i]))] : [])].join('\t')));
+      ids.forEach((id, i) => lines.push([students[id].name, students[id].username, ...data[i].map(x => x == null ? '' : fmt(x)), ...(withAvg ? [mean(data[i]) == null ? '' : fmt(mean(data[i]))] : [])].join('\t')));
       try { await navigator.clipboard.writeText(lines.join('\n')); toast('표를 복사했습니다. 엑셀에 붙여넣을 수 있어요.'); } catch (e) { toast('복사하지 못했습니다.'); }
     }
   }, '표 복사');
@@ -680,13 +1005,7 @@ function viewOverview() {
     h('p', { class: 'fine' }, '모든 값은 반영비율로 환산된 점수입니다. 괄호 안은 만점(반영비율)입니다.')));
 }
 
-/* ----- 관리자: 학생 관리 ----- */
-const ID_RE = /^[A-Za-z0-9_-]{1,20}$/;
-const autoGrade = id => { const f = Number(String(id)[0]); return f >= 1 && f <= 3 ? f : null; };
-async function createStudent(id, name, grade) {
-  const salt = newSalt();
-  await db.doc('students/' + id).set({ name, grade, salt, hash: await sha(id, salt), createdAt: Date.now() });
-}
+/* ----- 공통 도우미 ----- */
 function armed(btn, label, action) {
   let t = null;
   btn.addEventListener('click', () => {
@@ -696,70 +1015,68 @@ function armed(btn, label, action) {
   });
   return btn;
 }
+async function act(fn, okMsg) {
+  try { const r = await fn(); if (okMsg) toast(okMsg); await render(true); return r; }
+  catch (e) { if (e.status === 401) { await logout(true); return; } toast(e.message); }
+}
+function showTemp(name, temp) {
+  modal('임시 비밀번호', h('p', { class: 'muted', style: 'margin:0' }, `${name}의 비밀번호를 아래 임시 비밀번호로 바꿨습니다. 이 창을 닫으면 다시 볼 수 없으니, 본인에게 전달하고 로그인 후 바꾸도록 안내하세요.`), h('code', {}, temp));
+}
+
+/* ----- 관리자: 학생 관리 ----- */
 function viewStudents() {
   const ids = sortedIds();
   const nid = h('input', { maxlength: '20', placeholder: '예: 10101', 'aria-label': '학번' });
-  const nname = h('input', { maxlength: '20', placeholder: '이름', 'aria-label': '이름' });
+  const nname = h('input', { maxlength: '30', placeholder: '이름', 'aria-label': '이름' });
   const ngrade = h('select', { 'aria-label': '학년' }, h('option', { value: '' }, '자동 (학번 첫 자리)'), [1, 2, 3].map(g => h('option', { value: g }, g + '학년')));
   const msg = h('div', { class: 'msg', role: 'alert' });
   const add = h('button', {
     class: 'btn primary', onclick: async () => {
-      const id = nid.value.trim(), name = nname.value.trim(); msg.textContent = '';
+      msg.textContent = '';
+      const id = nid.value.trim(), name = nname.value.trim();
       const grade = ngrade.value ? Number(ngrade.value) : autoGrade(id);
-      if (!ID_RE.test(id) || ['admin', 'teacher'].includes(id.toLowerCase())) { msg.textContent = '학번은 영문·숫자·-·_ 20자 이내로 입력하세요.'; return; }
-      if (!name) { msg.textContent = '이름을 입력하세요.'; return; }
+      if (!id || !name) { msg.textContent = '학번과 이름을 입력하세요.'; return; }
       if (!grade) { msg.textContent = '학년을 선택하세요(학번이 1~3으로 시작하면 자동).'; return; }
-      if (students[id]) { msg.textContent = '이미 등록된 학번입니다.'; return; }
-      try { await createStudent(id, name, grade); nid.value = ''; nname.value = ''; toast('학생을 추가했습니다. 처음 비밀번호는 학번입니다.'); nid.focus(); }
-      catch (e) { msg.textContent = '저장하지 못했습니다.'; }
+      try {
+        const r = await api('POST', '/api/admin/students', { list: [{ id, name, grade }] });
+        if (!r.added) { msg.textContent = '추가하지 못했습니다. 이미 있는 학번이거나 형식이 올바르지 않습니다.'; return; }
+        toast('학생 명단에 추가했습니다.'); await render(true);
+      } catch (e) { msg.textContent = e.message; }
     }
   }, '추가');
   const bulk = h('textarea', { rows: '5', placeholder: '학번,이름[,학년] 형식으로 한 줄에 한 명씩 (학년을 생략하면 학번 첫 자리)\n10101,김민준\n20203,이서연,2', 'aria-label': '여러 명 한번에 추가' });
   const bulkBtn = h('button', {
     class: 'btn', onclick: async () => {
-      const lines = bulk.value.split('\n').map(l => l.trim()).filter(Boolean);
-      let ok = 0, skip = 0; bulkBtn.disabled = true;
-      for (const l of lines) {
-        const p = l.split(/[,\t]/).map(x => x.trim()); const sid = p[0] || '', name = p[1] || '';
-        const grade = Number(p[2]) >= 1 && Number(p[2]) <= 3 ? Number(p[2]) : autoGrade(sid);
-        if (!ID_RE.test(sid) || ['admin', 'teacher'].includes(sid.toLowerCase()) || !name || !grade || students[sid]) { skip++; continue; }
-        try { await createStudent(sid, name, grade); students[sid] = { name, grade }; ok++; await sleep(120); } catch (e) { skip++; }
-      }
-      bulk.value = ''; bulkBtn.disabled = false; toast(`${ok}명 추가, ${skip}줄 건너뜀`);
+      const list = bulk.value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const p = l.split(/[,\t]/).map(x => x.trim()); return { id: p[0], name: p[1], grade: p[2] ? Number(p[2]) : undefined }; });
+      if (!list.length) return;
+      bulkBtn.disabled = true;
+      try { const r = await api('POST', '/api/admin/students', { list }); toast(`${r.added}명 추가, ${r.skipped}줄 건너뜀`); await render(true); }
+      catch (e) { toast(e.message); bulkBtn.disabled = false; }
     }
   }, '일괄 추가');
   const rows = ids.map(id => {
-    const gsel = h('select', { 'aria-label': students[id].name + ' 학년', onchange: async () => {
-      try { await db.doc('students/' + id).update({ grade: Number(gsel.value) }); toast('학년을 바꿨습니다.'); } catch (e) { toast('저장하지 못했습니다.'); }
-    } }, [1, 2, 3].map(g => h('option', { value: g, selected: g === gradeOf(id) }, g + '학년')));
+    const s = students[id];
+    const gsel = h('select', { 'aria-label': s.name + ' 학년', onchange: () => act(() => api('PATCH', '/api/admin/users/' + encodeURIComponent(id), { grade: Number(gsel.value) }), '학년을 바꿨습니다.') },
+      [1, 2, 3].map(g => h('option', { value: g, selected: g === gradeOf(id) }, g + '학년')));
     const reset = armed(h('button', { class: 'btn sm' }, '비밀번호 초기화'), '한 번 더 누르면 초기화', async () => {
-      try { const salt = newSalt(); await db.doc('students/' + id).update({ salt, hash: await sha(id, salt) }); toast(students[id].name + ' 비밀번호를 학번으로 초기화했습니다.'); }
-      catch (e) { toast('초기화하지 못했습니다.'); }
+      const r = await act(() => api('POST', '/api/admin/users/' + encodeURIComponent(id) + '/reset', {})); if (r) showTemp(s.name, r.temp);
     });
-    const del = armed(h('button', { class: 'btn sm danger' }, '삭제'), '성적도 함께 삭제됩니다. 한 번 더', async () => {
-      try {
-        await db.doc('students/' + id).delete();
-        for (const k of Object.keys(scores).filter(k => k.startsWith(id + '__'))) { await db.doc('scores/' + k).delete(); await sleep(60); }
-        toast('삭제했습니다.');
-      } catch (e) { toast('삭제하지 못했습니다.'); }
-    });
-    return h('tr', {}, h('td', {}, id), h('td', {}, students[id].name), h('td', {}, gsel), h('td', { class: 'act' }, reset, ' ', del));
+    const del = armed(h('button', { class: 'btn sm danger' }, '삭제'), '성적도 함께 삭제됩니다. 한 번 더', () => act(() => api('DELETE', '/api/admin/users/' + encodeURIComponent(id)), '삭제했습니다.'));
+    return h('tr', {}, h('td', {}, s.username), h('td', {}, s.name, h('span', { class: 'badge' + (s.registered ? '' : ' no') }, s.registered ? '가입' : '미가입')), h('td', {}, gsel), h('td', { class: 'act' }, reset, ' ', del));
   });
+  const open = h('input', { type: 'checkbox', checked: !!settings?.openStudentSignup, onchange: () => act(() => api('PUT', '/api/admin/settings', { openStudentSignup: open.checked }), open.checked ? '명단에 없는 학번도 가입할 수 있습니다.' : '명단에 있는 학생만 가입할 수 있습니다.') });
   return h('div', {},
-    h('section', { class: 'card' }, h('h2', {}, '학생 추가'),
+    h('section', { class: 'card' }, h('h2', {}, '학생 명단 추가'),
       h('div', { class: 'row' }, h('label', { class: 'field' }, h('span', {}, '학번'), nid), h('label', { class: 'field' }, h('span', {}, '이름'), nname), h('label', { class: 'field' }, h('span', {}, '학년'), ngrade), add), msg,
       h('div', { class: 'field', style: 'margin-top:8px' }, h('span', {}, '여러 명 한번에 추가'), bulk), bulkBtn,
-      h('p', { class: 'fine' }, '처음 비밀번호는 학번과 같습니다. 학생은 비밀번호를 직접 바꿀 수 없으므로 필요하면 아래에서 초기화해 주세요. 학생에게는 자기 학년의 과목만 표시됩니다.')),
-    h('section', { class: 'card' }, h('h2', {}, `등록된 학생 (${ids.length}명)`),
+      h('p', { class: 'fine' }, '명단에 등록하면 학생이 직접 회원가입(학번+이름 확인)을 합니다. 비밀번호는 학생이 가입할 때 정합니다.'),
+      h('label', { style: 'display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px' }, open, '명단에 없는 학번도 가입 허용 (기본: 끔)')),
+    h('section', { class: 'card' }, h('h2', {}, `학생 (${ids.length}명)`),
       ids.length ? h('div', { class: 'tw' }, h('table', { class: 'list' }, h('thead', {}, h('tr', {}, h('th', {}, '학번'), h('th', {}, '이름'), h('th', {}, '학년'), h('th', {}, ''))), h('tbody', {}, rows)))
         : h('div', { class: 'empty' }, '아직 학생이 없습니다.')));
 }
 
 /* ----- 관리자: 과목·교사 설정 ----- */
-async function saveSubjects(list) {
-  try { await db.doc('config/main').set({ subjects: list }); return true; }
-  catch (e) { toast('저장하지 못했습니다.'); return false; }
-}
 const itemsToText = s => (Array.isArray(s.items) ? s.items : []).map(i => `${i.n}, ${i.m}`).join('\n');
 function parseItems(t) {
   const out = [];
@@ -771,6 +1088,7 @@ function parseItems(t) {
   }
   return out;
 }
+const saveSubjects = (list, msg) => act(() => api('PUT', '/api/admin/subjects', { subjects: list }), msg);
 function subjectEditor(s, all) {
   const ins = {};
   const sumEl = h('span', { class: 'sumtag' });
@@ -778,6 +1096,7 @@ function subjectEditor(s, all) {
   const nameI = h('input', { value: s.name, maxlength: '20', 'aria-label': '과목 이름', class: 'nm' });
   const itemsT = h('textarea', { rows: String(Math.max(3, (s.items || []).length + 1)), 'aria-label': s.name + ' 수행평가 세부영역', placeholder: '세부영역명, 영역만점 (한 줄에 하나)' }, itemsToText(s));
   const itemMsg = h('div', { class: 'fine' });
+  const norm = t => t.trim().split('\n').map(x => x.trim()).filter(Boolean).join('\n');
   const orig = JSON.stringify([s.name, ratio(s, 'mid'), ratio(s, 'fin'), ratio(s, 'perf'), itemsToText(s)]);
   const calc = () => {
     const v = ['mid', 'fin', 'perf'].map(c => Number(ins[c].value));
@@ -786,20 +1105,18 @@ function subjectEditor(s, all) {
     const okv = v.every(x => isFinite(x) && x >= 0) && Math.abs(sum - 100) < 1e-9 && nameI.value.trim() && items;
     sumEl.textContent = '반영 합계 ' + (Math.round(sum * 10) / 10) + '%'; sumEl.className = 'sumtag ' + (okv ? 'ok' : 'no');
     itemMsg.textContent = items ? (items.length ? `영역만점 합계 ${items.reduce((p, i) => p + i.m, 0)}점 → 수행 반영 ${v[2]}%로 환산` : '세부영역이 없으면 수행평가를 100점 만점 한 칸으로 입력합니다.') : '형식 오류: “영역명, 만점” 형태로 한 줄에 하나씩 입력하세요.';
-    const cur = JSON.stringify([nameI.value.trim(), v[0], v[1], v[2], itemsT.value.trim().split('\n').map(x => x.trim()).filter(Boolean).join('\n')]);
-    saveB.disabled = !(okv && cur !== orig);
+    saveB.disabled = !(okv && JSON.stringify([nameI.value.trim(), v[0], v[1], v[2], norm(itemsT.value)]) !== orig);
   };
   const nums = [['mid', '중간 %'], ['fin', '기말 %'], ['perf', '수행 %']].map(([c, n]) => {
     ins[c] = h('input', { type: 'number', min: '0', max: '100', step: '1', value: ratio(s, c), 'aria-label': s.name + ' ' + n, oninput: calc, class: 'num' });
     return h('label', { class: 'mini' }, h('span', {}, n), ins[c]);
   });
   nameI.addEventListener('input', calc); itemsT.addEventListener('input', calc);
-  saveB.addEventListener('click', async () => {
-    const items = parseItems(itemsT.value);
-    const list = all.map(x => x.key !== s.key ? x : { key: x.key, grade: x.grade, name: nameI.value.trim(), r: { mid: Number(ins.mid.value), fin: Number(ins.fin.value), perf: Number(ins.perf.value) }, items });
-    if (await saveSubjects(list)) toast('저장했습니다.');
+  saveB.addEventListener('click', () => {
+    const list = all.map(x => x.key !== s.key ? x : { key: x.key, grade: x.grade, name: nameI.value.trim(), r: { mid: Number(ins.mid.value), fin: Number(ins.fin.value), perf: Number(ins.perf.value) }, items: parseItems(itemsT.value) });
+    saveSubjects(list, '저장했습니다.');
   });
-  const del = armed(h('button', { class: 'btn sm danger' }, '삭제'), '한 번 더', () => saveSubjects(all.filter(x => x.key !== s.key)));
+  const del = armed(h('button', { class: 'btn sm danger' }, '삭제'), '한 번 더', () => saveSubjects(all.filter(x => x.key !== s.key), '삭제했습니다.'));
   calc();
   return h('div', { class: 'subrow' },
     h('div', { class: 'subtop' }, nameI, nums, sumEl, h('span', { class: 'sp' }), saveB, del),
@@ -812,11 +1129,11 @@ function viewSetup() {
   const nn = h('input', { maxlength: '20', placeholder: '예: 음악', 'aria-label': '새 과목 이름' });
   const ng = h('select', { 'aria-label': '학년' }, [1, 2, 3].map(g => h('option', { value: g }, g + '학년')));
   const addSub = h('button', {
-    class: 'btn primary', onclick: async () => {
+    class: 'btn primary', onclick: () => {
       const n = nn.value.trim(); if (!n) return;
       const g = Number(ng.value);
       if (subs.some(s => s.name === n && s.grade === g)) { toast('이미 있는 과목입니다.'); return; }
-      nn.value = ''; await saveSubjects([...subs, { key: 's' + Date.now().toString(36), grade: g, name: n, r: { mid: 30, fin: 30, perf: 40 }, items: [] }]);
+      saveSubjects([...subs, { key: 's' + Date.now().toString(36), grade: g, name: n, r: { mid: 30, fin: 30, perf: 40 }, items: [] }], '과목을 추가했습니다.');
     }
   }, '추가');
 
@@ -825,76 +1142,95 @@ function viewSetup() {
       const cb = h('input', { type: 'checkbox', checked: picked.includes(s.key), onchange: () => onChange(s.key, cb.checked) });
       return h('label', {}, cb, ' ' + s.name);
     })))));
-  const tRows = sortedTeachers().map(tid => {
-    const t = teachers[tid];
-    const names = subs.filter(s => (t.subjects || []).includes(s.key)).map(s => s.name).join(', ') || '없음';
-    const checks = subChecks(t.subjects || [], async (k, on) => {
-      const cur = new Set(teachers[tid].subjects || []); on ? cur.add(k) : cur.delete(k);
-      try { await db.doc('teachers/' + tid).update({ subjects: [...cur] }); } catch (e) { toast('저장하지 못했습니다.'); }
-    });
-    const reset = armed(h('button', { class: 'btn sm' }, '비밀번호 초기화'), '한 번 더', async () => {
-      try { const salt = newSalt(); await db.doc('teachers/' + tid).update({ salt, hash: await sha(INIT_PW, salt) }); toast(`${t.name} 선생님 비밀번호를 ${INIT_PW}로 초기화했습니다.`); }
-      catch (e) { toast('초기화하지 못했습니다.'); }
-    });
-    const del = armed(h('button', { class: 'btn sm danger' }, '삭제'), '한 번 더', async () => {
-      try { await db.doc('teachers/' + tid).delete(); toast('삭제했습니다.'); } catch (e) { toast('삭제하지 못했습니다.'); }
-    });
-    return h('div', { class: 'subrow' },
-      h('div', { class: 'subtop' }, h('b', {}, t.name), h('span', { class: 'muted' }, names), h('span', { class: 'sp' }), reset, del),
-      h('details', {}, h('summary', {}, '담당 과목 변경'), checks));
-  });
-  const tn = h('input', { maxlength: '20', placeholder: '교사 이름', 'aria-label': '교사 이름' });
-  const newPick = new Set();
-  const newChecks = subChecks([], (k, on) => { on ? newPick.add(k) : newPick.delete(k); });
-  const tmsg = h('div', { class: 'msg', role: 'alert' });
-  const addT = h('button', {
-    class: 'btn primary', onclick: async () => {
-      const name = tn.value.trim(); tmsg.textContent = '';
-      if (!name) { tmsg.textContent = '이름을 입력하세요.'; return; }
-      if (Object.values(teachers).some(t => t.name === name) || students[name] || ['admin', 'teacher'].includes(name.toLowerCase())) { tmsg.textContent = '사용할 수 없는 이름입니다(이미 있음).'; return; }
-      try {
-        const salt = newSalt(), tid = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-        await db.doc('teachers/' + tid).set({ name, subjects: [...newPick], salt, hash: await sha(INIT_PW, salt) });
-        toast(`추가했습니다. 처음 비밀번호는 ${INIT_PW}입니다.`);
-      } catch (e) { tmsg.textContent = '저장하지 못했습니다.'; }
+  const tRows = staff.slice().sort((a, b) => a.role.localeCompare(b.role) || a.name.localeCompare(b.name, 'ko')).map(t => {
+    const names = t.role === 'admin' ? '모든 과목' : (subs.filter(s => (t.subjects || []).includes(s.key)).map(s => s.name).join(', ') || '지정된 과목 없음');
+    const reset = armed(h('button', { class: 'btn sm' }, '비밀번호 초기화'), '한 번 더', async () => { const r = await act(() => api('POST', '/api/admin/users/' + t.id + '/reset', {})); if (r) showTemp(t.name, r.temp); });
+    const del = t.id === me.id ? null : armed(h('button', { class: 'btn sm danger' }, '삭제'), '한 번 더', () => act(() => api('DELETE', '/api/admin/users/' + t.id), '삭제했습니다.'));
+    let details = null;
+    if (t.role === 'teacher') {
+      const picked = new Set(t.subjects || []);
+      details = h('details', {}, h('summary', {}, '담당 과목 변경'), subChecks(t.subjects || [], (k, on) => {
+        on ? picked.add(k) : picked.delete(k);
+        api('PUT', '/api/admin/users/' + t.id + '/subjects', { subjects: [...picked] }).then(() => toast('저장했습니다.')).catch(e => toast(e.message));
+      }));
     }
-  }, '교사 추가');
+    return h('div', { class: 'subrow' },
+      h('div', { class: 'subtop' }, h('b', {}, t.name), h('span', { class: 'badge' }, t.role === 'admin' ? '관리자' : '교사'), h('span', { class: 'muted' }, `@${t.username} · ${names}`), h('span', { class: 'sp' }), reset, del), details);
+  });
+  const codeRow = (key, label) => {
+    const inp = h('input', { maxlength: '20', placeholder: '새 코드(영문 대문자·숫자 6자 이상)', style: 'text-transform:uppercase;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)', 'aria-label': label + ' 새 값' });
+    return h('div', { style: 'margin-bottom:14px' }, h('div', { class: 'muted', style: 'font-size:13px;margin-bottom:4px' }, label),
+      h('div', { class: 'codebox' }, h('code', {}, settings?.[key] || ''), inp, h('button', { class: 'btn sm', onclick: () => { if (inp.value.trim()) act(() => api('PUT', '/api/admin/settings', { [key]: inp.value.trim() }), '코드를 바꿨습니다.'); } }, '변경')));
+  };
   return h('div', {},
-    h('section', { class: 'card' }, h('h2', {}, `담당 교사 (${tRows.length}명)`),
-      tRows,
-      h('div', { style: 'margin-top:16px;border-top:1px dashed var(--line);padding-top:14px' },
-        h('div', { class: 'row', style: 'max-width:520px' }, h('label', { class: 'field' }, h('span', {}, '새 교사'), tn)),
-        h('details', { style: 'margin:10px 0' }, h('summary', {}, '담당 과목 선택'), newChecks), tmsg, addT),
-      h('p', { class: 'fine' }, `교사는 이름으로 로그인하며 처음 비밀번호는 ${INIT_PW}입니다. 교사가 점수를 저장하려면 Claude 공유 메뉴에서 이 페이지에 “참여자(Contributor)” 이상으로 초대되어 있어야 합니다. 담당 교사가 없는 과목은 관리자가 입력합니다.`)),
+    h('section', { class: 'card' }, h('h2', {}, '가입 코드'),
+      codeRow('teacherCode', '교사 가입 코드'), codeRow('adminCode', '관리자 가입 코드'),
+      h('p', { class: 'fine' }, '교사·관리자는 회원가입 때 이 코드를 입력해야 합니다. 코드가 유출되면 바로 바꾸세요. 코드를 바꿔도 이미 가입한 계정에는 영향이 없습니다.')),
+    h('section', { class: 'card' }, h('h2', {}, `교사·관리자 계정 (${staff.length}명)`),
+      tRows.length ? tRows : h('div', { class: 'empty' }, '없습니다.'),
+      h('p', { class: 'fine' }, '교사가 가입하면 이름이 일치하는 담당 과목이 자동 연결됩니다. 맞지 않으면 “담당 과목 변경”에서 지정하세요. 담당 교사가 없는 과목은 관리자가 입력합니다.')),
     grades,
     h('section', { class: 'card' }, h('h2', {}, '과목 추가'),
       h('div', { class: 'row', style: 'max-width:520px' }, h('label', { class: 'field' }, h('span', {}, '학년'), ng), h('label', { class: 'field' }, h('span', {}, '과목 이름'), nn), addSub),
-      h('p', { class: 'fine' }, '새 과목은 중간 30%·기말 30%·수행 40%로 시작합니다. 위 목록에서 바로 고칠 수 있으며, 반영비율 합계는 반드시 100%여야 저장됩니다. 과목을 삭제해도 입력된 점수는 남아 있습니다.')));
+      h('p', { class: 'fine' }, '새 과목은 중간 30%·기말 30%·수행 40%로 시작합니다. 위 목록에서 바로 고칠 수 있으며, 반영비율 합계는 반드시 100%여야 저장됩니다. 과목을 삭제해도 입력된 점수는 서버에 남아 있습니다.')));
 }
 
-/* ----- 교사: 내 계정 ----- */
-function viewAccount() {
-  const t = teachers[session.id];
-  const pw = h('input', { type: 'password', minlength: '4', 'aria-label': '새 비밀번호' });
-  const pw2 = h('input', { type: 'password', minlength: '4', 'aria-label': '새 비밀번호 확인' });
+/* ----- 내 계정 (비밀번호 변경) ----- */
+function viewAccountBase() {
+  const cur = h('input', { type: 'password', 'aria-label': '현재 비밀번호', autocomplete: 'current-password' });
+  const pw = h('input', { type: 'password', minlength: '6', 'aria-label': '새 비밀번호', autocomplete: 'new-password' });
+  const pw2 = h('input', { type: 'password', minlength: '6', 'aria-label': '새 비밀번호 확인', autocomplete: 'new-password' });
   const msg = h('div', { class: 'msg', role: 'alert' });
-  const mine = subjList().filter(s => (t.subjects || []).includes(s.key)).map(s => `${s.grade}학년 ${s.name}`).join(', ') || '없음';
-  return h('section', { class: 'card', style: 'max-width:420px' }, h('h2', {}, t.name + ' 선생님'),
-    h('p', { class: 'muted' }, '담당 과목: ' + mine),
-    h('label', { class: 'field' }, h('span', {}, '새 비밀번호 (4자 이상)'), pw),
+  const info = me.role === 'student' ? `학번 ${me.username} · ${me.grade || '?'}학년` : `아이디 ${me.username}`;
+  const mine = me.role === 'teacher' ? '담당 과목: ' + (subjList().filter(s => (me.subjects || []).includes(s.key)).map(s => `${s.grade}학년 ${s.name}`).join(', ') || '없음') : null;
+  return h('section', { class: 'card', style: 'max-width:420px' }, h('h2', {}, me.name + (me.role === 'teacher' ? ' 선생님' : '')),
+    h('p', { class: 'muted' }, info), mine ? h('p', { class: 'muted' }, mine) : null,
+    h('label', { class: 'field' }, h('span', {}, '현재 비밀번호'), cur),
+    h('label', { class: 'field' }, h('span', {}, '새 비밀번호 (6자 이상)'), pw),
     h('label', { class: 'field' }, h('span', {}, '새 비밀번호 확인'), pw2), msg,
     h('button', {
       class: 'btn primary', onclick: async () => {
         msg.textContent = '';
-        if (pw.value.length < 4) { msg.textContent = '4자 이상 입력하세요.'; return; }
+        if (pw.value.length < 6) { msg.textContent = '6자 이상 입력하세요.'; return; }
         if (pw.value !== pw2.value) { msg.textContent = '두 비밀번호가 다릅니다.'; return; }
-        try { const salt = newSalt(); await db.doc('teachers/' + session.id).update({ salt, hash: await sha(pw.value, salt) }); pw.value = ''; pw2.value = ''; toast('비밀번호를 바꿨습니다.'); }
-        catch (e) { msg.textContent = '저장하지 못했습니다.'; }
+        try { await api('POST', '/api/password', { current: cur.value, next: pw.value }); cur.value = pw.value = pw2.value = ''; toast('비밀번호를 바꿨습니다.'); }
+        catch (e) { msg.textContent = e.message; }
       }
     }, '비밀번호 변경'));
 }
 
-init();
+/* ===== 시작 ===== */
+(async function start() {
+  await refreshPublic();
+  if (pub.storageOk === false) toast('이 브라우저에서는 데이터를 저장할 수 없어 새로고침하면 사라집니다. 일반 창(시크릿 모드 아님)에서 여세요.');
+  try { await enterApp(); }
+  catch (e) { showAuth('login'); }
+})();
+
+/* ----- 관리자: 백업·복원 (데이터가 이 브라우저에만 있으므로 꼭 필요합니다) ----- */
+function viewAccount() {
+  const base = viewAccountBase();
+  if (me.role !== 'admin') return base;
+  const file = h('input', { type: 'file', accept: '.json,application/json', style: 'display:none', onchange: async () => {
+    const f = file.files[0]; if (!f) return;
+    try { const data = JSON.parse(await f.text()); await api('POST', '/api/admin/import', { data }); toast('복원했습니다. 다시 로그인하세요.'); await logout(true); }
+    catch (e) { toast(e.message || '복원하지 못했습니다.'); }
+  } });
+  const dl = h('button', { class: 'btn primary', onclick: async () => {
+    try {
+      const r = await api('GET', '/api/admin/export');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(r.data)], { type: 'application/json' }));
+      a.download = '성적시스템-백업-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      toast('백업 파일을 내려받았습니다.');
+    } catch (e) { toast(e.message); }
+  } }, '백업 파일 내려받기');
+  return h('div', {}, base, h('section', { class: 'card', style: 'max-width:620px' }, h('h2', {}, '데이터 백업·복원'),
+    h('p', { class: 'muted', style: 'margin-top:0' }, '이 HTML 파일은 서버 없이 동작하므로 모든 데이터(학생·점수·계정)가 이 컴퓨터의 이 브라우저 안에만 저장됩니다. 브라우저 데이터를 지우거나 다른 컴퓨터로 옮길 때를 대비해 정기적으로 백업하세요.'),
+    h('div', { class: 'row' }, dl, h('button', { class: 'btn', onclick: () => file.click() }, '백업 불러오기'), file)));
+}
+
 </script>
 </body>
 </html>
