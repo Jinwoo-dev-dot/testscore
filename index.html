@@ -602,27 +602,27 @@ function sanitizeScore(sub, v) {
   for (const sem of ['1', '2']) {
     const d = v[sem]; if (!d || typeof d !== 'object') continue;
     const tl = teachersFor(sub.key);
-    if (tl.length >= 2 && d.by && typeof d.by === 'object') {   // 선생님별 몫을 입력하고 합산
-      const by = {};
-      tl.forEach((tn, ti) => {
-        const b = d.by[tn]; if (!b || typeof b !== 'object') return;
+    if (tl.length >= 2) {   // 선생님별로 중간·기말 점수를 입력해 합산, 수행평가는 과목당 하나
+      const by = {}, o = {};
+      tl.forEach(tn => {
+        const b = d.by && typeof d.by === 'object' ? d.by[tn] : null; if (!b || typeof b !== 'object') return;
         const ob = {};
-        if (sRatio(sub, 'mid') > 0 && b.mid != null) ob.mid = numCheck(b.mid, shareOf(100, tl.length, ti), tn + ' 중간고사');
-        if (sRatio(sub, 'fin') > 0 && b.fin != null) ob.fin = numCheck(b.fin, shareOf(100, tl.length, ti), tn + ' 기말고사');
-        const pd = {};
-        sItems(sub).forEach((it, i) => { const x = b.pd && b.pd['p' + i]; if (x != null) pd['p' + i] = numCheck(x, shareOf(Number(it.m), tl.length, ti), tn + ' ' + it.n); });
-        if (Object.keys(pd).length) ob.pd = pd;
+        if (sRatio(sub, 'mid') > 0 && b.mid != null) ob.mid = numCheck(b.mid, 100, tn + ' 중간고사');
+        if (sRatio(sub, 'fin') > 0 && b.fin != null) ob.fin = numCheck(b.fin, 100, tn + ' 기말고사');
         if (Object.keys(ob).length) by[tn] = ob;
       });
-      if (Object.keys(by).length) {
-        const o = { by };
-        for (const b of Object.values(by)) {
-          if (b.mid != null) o.mid = r2((o.mid || 0) + b.mid);
-          if (b.fin != null) o.fin = r2((o.fin || 0) + b.fin);
-          if (b.pd) for (const [k, x] of Object.entries(b.pd)) { o.pd = o.pd || {}; o.pd[k] = r2((o.pd[k] || 0) + x); }
-        }
-        out[sem] = o;
+      if (Object.keys(by).length) o.by = by;
+      for (const c of ['mid', 'fin']) {
+        if (sRatio(sub, c) <= 0) continue;
+        let tot = null;
+        for (const b of Object.values(by)) if (b[c] != null) tot = (tot || 0) + b[c];
+        if (tot == null && d[c] != null && !d.by) tot = numCheck(d[c], 100, c === 'mid' ? '중간고사' : '기말고사');
+        if (tot != null) { tot = r2(tot); if (tot > 100) throw bad((c === 'mid' ? '중간고사' : '기말고사') + ' 선생님 점수의 합계가 100점을 넘을 수 없습니다.'); o[c] = tot; }
       }
+      const pd = {};
+      sItems(sub).forEach((it, i) => { const x = d.pd && d.pd['p' + i]; if (x != null) pd['p' + i] = numCheck(x, Number(it.m), it.n); });
+      if (Object.keys(pd).length) o.pd = pd;
+      if (Object.keys(o).length) out[sem] = o;
       continue;
     }
     const o = {};
@@ -1461,7 +1461,7 @@ function teacherNote(s, d) {
   return ' · ' + tn.join('·') + ' 선생님' + (got && got < tn.length ? ' (일부만 입력)' : '');
 }
 async function viewEntryMulti(subs, sub) {
-  const tl = teachersFor(sub.key), N = tl.length, id = me.id;
+  const tl = teachersFor(sub.key), id = me.id;
   if (!(dirtyIds.size && draftKey === entKey)) await loadScores({ subject: entKey });
   if (draftKey !== entKey || !dirtyIds.size) { draft = { [id]: clone(sdoc(id, entKey)) }; draftKey = entKey; }
   const sel = (opts, cur, on, label) => h('label', { class: 'field' }, h('span', {}, label),
@@ -1469,64 +1469,62 @@ async function viewEntryMulti(subs, sub) {
   const saveBtn = h('button', { class: 'btn primary', disabled: true, onclick: async () => { await saveDraft(); upd(); } }, '저장');
   const status = h('span', { class: 'dirty' });
   function upd() { saveBtn.disabled = !dirtyIds.size; status.textContent = dirtyIds.size ? '저장하지 않은 변경이 있습니다' : ''; }
-  const fields = [];
-  if (ratio(sub, 'mid') > 0) fields.push({ f: 'mid', t: '중간고사', m: 100, sub: `100점 만점 → ${ratio(sub, 'mid')}%` });
-  if (ratio(sub, 'fin') > 0) fields.push({ f: 'fin', t: '기말고사', m: 100, sub: `100점 만점 → ${ratio(sub, 'fin')}%` });
-  itemsOf(sub).forEach((it, i) => fields.push({ f: 'p' + i, t: it.n, m: Number(it.m), sub: `만점 ${it.m}`, perf: true }));
-  const shareMax = (fd, ti) => { const mx = fd.m; if (Number.isInteger(mx)) { const base = Math.floor(mx / N), rem = mx - base * N; return base + (ti < rem ? 1 : 0); } return Math.round(mx / N * 10) / 10; };
+  const exams = [];
+  if (ratio(sub, 'mid') > 0) exams.push({ f: 'mid', t: '중간고사' });
+  if (ratio(sub, 'fin') > 0) exams.push({ f: 'fin', t: '기말고사' });
+  const perfs = itemsOf(sub).map((it, i) => ({ f: 'p' + i, t: it.n, m: Number(it.m) }));
   const semDoc = () => draft[id]?.[entSem];
-  const getV = (t, f) => { const b = semDoc()?.by?.[t]; return f[0] === 'p' ? b?.pd?.[f] : b?.[f]; };
-  const setV = (t, f, v) => {
-    draft[id] = draft[id] || {}; const d = (draft[id][entSem] = draft[id][entSem] || {}); d.by = d.by || {};
-    const b = (d.by[t] = d.by[t] || {});
-    if (f[0] === 'p') { b.pd = b.pd || {}; if (v == null) delete b.pd[f]; else b.pd[f] = v; } else if (v == null) delete b[f]; else b[f] = v;
+  const touch = () => { draft[id] = draft[id] || {}; return (draft[id][entSem] = draft[id][entSem] || {}); };
+  const getEx = (t, f) => semDoc()?.by?.[t]?.[f];
+  const setEx = (t, f, v) => { const d = touch(); d.by = d.by || {}; const b = (d.by[t] = d.by[t] || {}); if (v == null) delete b[f]; else b[f] = v; };
+  const setPf = (f, v) => { const d = touch(); d.pd = d.pd || {}; if (v == null) delete d.pd[f]; else d.pd[f] = v; };
+  const exSum = (f, skip, extra) => { let tot = 0, any = false; tl.forEach(t => { const v = t === skip ? extra : getEx(t, f); if (isNum(v)) { tot += v; any = true; } }); return any ? Math.round(tot * 100) / 100 : null; };
+  const sums = () => { const o = {}; exams.forEach(e => { const x = exSum(e.f); if (x != null) o[e.f] = x; }); const pd = semDoc()?.pd; if (pd && Object.keys(pd).length) o.pd = { ...pd }; return o; };
+  const sumCells = exams.map(() => h('td', { class: 'avg' }));
+  const pfSum = h('td', { class: 'avg' });
+  const totB = h('b', {});
+  const refresh = () => {
+    exams.forEach((e, i) => { const x = exSum(e.f); sumCells[i].textContent = x == null ? '–' : fmt(x); });
+    const pd = semDoc()?.pd || {}; const keys = Object.keys(pd); pfSum.textContent = keys.length ? `${fmt(keys.reduce((p, k) => p + pd[k], 0))} / ${rawPerfMax(sub)}` : '–';
+    totB.textContent = fmt(conv(sub, { [entSem]: sums() }, entSem).total);
   };
-  const sumOf = fd => { let tot = 0, any = false; tl.forEach(t => { const v = getV(t, fd.f); if (isNum(v)) { tot += v; any = true; } }); return any ? Math.round(tot * 100) / 100 : null; };
-  const sums = () => { const o = {}; fields.forEach(fd => { const x = sumOf(fd); if (x == null) return; if (fd.f[0] === 'p') { o.pd = o.pd || {}; o.pd[fd.f] = x; } else o[fd.f] = x; }); return o; };
-  const sumCells = fields.map(() => h('td', { class: 'avg' }));
-  const totCell = h('td', { class: 'avg' });
-  const refreshSums = () => { fields.forEach((fd, i) => { const x = sumOf(fd); sumCells[i].textContent = x == null ? '–' : `${fmt(x)} / ${fd.m}`; }); totCell.textContent = fmt(conv(sub, { [entSem]: sums() }, entSem).total); };
-  const tb = h('tbody', {});
-  tl.forEach((t, ti) => {
-    const tr = h('tr', {}, h('th', { scope: 'row' }, t + ' 선생님'));
-    fields.forEach(fd => {
-      const mx = shareMax(fd, ti), cur = getV(t, fd.f);
-      const inp = h('input', {
-        type: 'number', min: '0', max: String(mx), step: '0.1', inputmode: 'decimal', placeholder: '/' + mx,
-        'aria-label': `${t} 선생님 ${entSem}학기 ${fd.t}`, value: isNum(cur) ? cur : '',
-        onkeydown: e => {
-          if (e.key !== 'Enter') return; e.preventDefault();
-          const all = [...tb.querySelectorAll('input')], i = all.indexOf(inp);
-          const nx = e.shiftKey ? all[i - 1] : all[i + 1]; if (nx) { nx.focus(); nx.select(); }
-        },
-        oninput: () => {
-          const tx = inp.value.trim(), n = Number(tx);
-          if (tx !== '' && (!isFinite(n) || n < 0 || n > mx)) { inp.classList.add('bad'); return; }
-          inp.classList.remove('bad');
-          setV(t, fd.f, tx === '' ? null : n); dirtyIds.add(id); refreshSums(); upd();
-        }
-      });
-      tr.append(h('td', {}, inp));
+  const next = (inp, root, e) => { if (e.key !== 'Enter') return; e.preventDefault(); const all = [...wrapInputs()], i = all.indexOf(inp); const nx = e.shiftKey ? all[i - 1] : all[i + 1]; if (nx) { nx.focus(); nx.select(); } };
+  const wrapInputs = () => document.querySelectorAll('#view table.entrytbl input');
+  const numInput = (cur, ph, max, label, onValid, check) => {
+    const inp = h('input', {
+      type: 'number', min: '0', max: max == null ? undefined : String(max), step: '0.1', inputmode: 'decimal', placeholder: ph, 'aria-label': label, value: isNum(cur) ? cur : '',
+      onkeydown: e => next(inp, null, e),
+      oninput: () => {
+        const tx = inp.value.trim(), n = Number(tx);
+        if (tx !== '' && (!isFinite(n) || n < 0 || (max != null && n > max) || (check && !check(n)))) { inp.classList.add('bad'); return; }
+        inp.classList.remove('bad'); onValid(tx === '' ? null : n); dirtyIds.add(id); refresh(); upd();
+      }
     });
+    return inp;
+  };
+  const tb = h('tbody', {});
+  tl.forEach(t => {
+    const tr = h('tr', {}, h('th', { scope: 'row' }, t + ' 선생님'));
+    exams.forEach(e => tr.append(h('td', {}, numInput(getEx(t, e.f), '점수', 100, `${t} 선생님 ${entSem}학기 ${e.t}`, v => setEx(t, e.f, v), n => { const x = exSum(e.f, t, n); return x == null || x <= 100; }))));
     tb.append(tr);
   });
-  refreshSums();
-  const body = !fields.length ? h('div', { class: 'empty' }, '이 과목에는 입력할 평가 영역이 없습니다.')
-    : h('div', { class: 'tw' }, h('table', { class: 'gt entrytbl' },
-      h('thead', {}, h('tr', {}, h('th', { style: 'text-align:left' }, '선생님'),
-        fields.map(fd => h('th', { class: fd.perf ? 'perf' : '' }, fd.t, h('span', { class: 'raw' }, fd.sub + ' · 선생님별 몫')))),),
-      tb,
-      h('tfoot', {}, h('tr', {}, h('th', { scope: 'row', style: 'text-align:left' }, '선생님 점수 합계'), sumCells),
-        h('tr', {}, h('th', { scope: 'row', style: 'text-align:left' }, '환산 합계 (100점 만점)'), totCell, ...fields.slice(1).map(() => h('td', {}))))));
+  const examTbl = exams.length ? h('div', { class: 'tw' }, h('table', { class: 'gt entrytbl' },
+    h('thead', {}, h('tr', {}, h('th', { style: 'text-align:left' }, '선생님'), exams.map(e => h('th', {}, e.t)))),
+    tb, h('tfoot', {}, h('tr', {}, h('th', { scope: 'row', style: 'text-align:left' }, '합계'), sumCells)))) : null;
+  const perfTbl = perfs.length ? h('div', { class: 'tw', style: 'margin-top:14px' }, h('table', { class: 'gt entrytbl' },
+    h('thead', {}, h('tr', {}, h('th', { style: 'text-align:left' }, '수행평가'), perfs.map(p => h('th', { class: 'perf' }, p.t, h('span', { class: 'raw' }, `만점 ${p.m}`))), h('th', {}, '합계'))),
+    h('tbody', {}, h('tr', {}, h('th', { scope: 'row' }, '점수'), perfs.map(p => h('td', {}, numInput(semDoc()?.pd?.[p.f], '/' + p.m, p.m, `${entSem}학기 ${p.t}`, v => setPf(p.f, v)))), pfSum)))) : null;
+  refresh();
   const wrap = h('div', {},
     h('div', { class: 'row', style: 'margin-bottom:14px;max-width:560px' },
       sel(subs.map(s => [s.key, `${gradeLabel(s.grade)} · ${s.name}`]), entKey, async (v, el) => { if (!(await saveDraft())) { el.value = entKey; return; } entKey = v; render(); }, '과목'),
       sel([['1', '1학기'], ['2', '2학기']], entSem, v => { entSem = v; render(); }, '학기')),
     h('section', { class: 'card' },
       h('div', { class: 'cardhead' }, h('h2', {}, `${gradeLabel(sub.grade)} ${sub.name} · ${entSem}학기`), h('div', { class: 'sp' }), status, saveBtn),
-      h('p', { class: 'fine', style: 'margin:0 0 10px' }, `반영비율: ${ratioText(sub)} (합계 ${ratioSum(sub)}%) · ${tl.join('·')} 선생님이 함께 가르치는 과목입니다. 각 항목은 선생님 수대로 나눈 몫이며, 선생님별 점수를 모두 더하면 100점이 됩니다.`),
-      body,
-      h('p', { class: 'fine' }, '선생님별로 받은 점수를 칸에 입력하세요(칸 안의 숫자는 그 선생님 몫의 만점입니다). 아직 모르는 칸은 비워 두어도 되며, 입력한 점수만 합산됩니다. Enter 키로 다음 칸으로 이동합니다.')));
+      h('p', { class: 'fine', style: 'margin:0 0 12px' }, `반영비율: ${ratioText(sub)} (합계 ${ratioSum(sub)}%) · ${tl.join('·')} 선생님이 함께 가르치는 과목입니다.`),
+      examTbl, perfTbl,
+      h('div', { class: 'sum', style: 'margin:16px 0 4px;grid-template-columns:minmax(200px,320px)' }, h('div', {}, h('small', {}, '환산 합계 (100점 만점)'), totB)),
+      h('p', { class: 'fine' }, '중간·기말고사는 선생님별로 받은 점수만 입력하면 합계가 아래에 표시됩니다(합계 100점 이내). 수행평가는 과목당 한 번만 입력합니다. 모르는 칸은 비워 둬도 됩니다.')));
   upd();
   return wrap;
 }
