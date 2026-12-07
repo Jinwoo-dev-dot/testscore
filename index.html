@@ -279,6 +279,13 @@ body{background:radial-gradient(1200px 500px at 85% -10%,color-mix(in srgb,var(-
 .link:hover{border-color:var(--brand)}
 .banner{border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
 @media(max-width:860px){.login{padding:26px 20px;box-shadow:var(--shadow)}.tabs{width:100%;overflow-x:auto}.card{padding:16px}}
+#signupForm .seg{grid-template-columns:repeat(2,1fr)}
+.lockcard{max-width:440px;margin:40px auto;text-align:center;padding:36px 32px}
+.lockic{font-size:44px;line-height:1;margin-bottom:6px}
+.lockcard h2{margin:6px 0 8px}
+.lockcard input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);text-align:center;font-size:20px;letter-spacing:.14em;text-transform:uppercase;margin-top:6px}
+.lockcard input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent);background:var(--surface)}
+.lockcard .btn{width:100%;padding:13px;font-size:15px;font-weight:700;margin-top:4px}
 
 </style>
 </head>
@@ -311,8 +318,7 @@ body{background:radial-gradient(1200px 500px at 85% -10%,color-mix(in srgb,var(-
     </svg>
     <ul>
       <li><i>🎓</i><span><b>학생</b> · 학기별 점수와 환산 합계 확인</span></li>
-      <li><i>✏️</i><span><b>교사</b> · 담당 과목 점수 입력과 반 현황</span></li>
-      <li><i>⚙️</i><span><b>관리자</b> · 학생·과목·반영비율 관리</span></li>
+      <li><i>✏️</i><span><b>선생님</b> · 입력 코드로 잠금을 풀고 점수 입력·관리</span></li>
     </ul>
   </section>
 
@@ -336,7 +342,7 @@ body{background:radial-gradient(1200px 500px at 85% -10%,color-mix(in srgb,var(-
         <label class="ifield" style="margin-top:22px"><span>아이디 (학번)</span>
           <div class="ibox">
             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
-            <input id="lid" maxlength="20" required placeholder="학번 또는 교사·관리자 아이디" autocomplete="username" spellcheck="false">
+            <input id="lid" maxlength="20" required placeholder="학번 또는 교사 아이디" autocomplete="username" spellcheck="false">
           </div>
         </label>
         <label class="ifield"><span>비밀번호</span>
@@ -360,10 +366,9 @@ body{background:radial-gradient(1200px 500px at 85% -10%,color-mix(in srgb,var(-
         <p class="sub" id="suSub">가입 유형을 선택하세요.</p>
         <div class="seg" role="radiogroup" aria-label="가입 유형">
           <button type="button" role="radio" aria-checked="true" data-role="student"><span>🎓</span><small>학생</small></button>
-          <button type="button" role="radio" aria-checked="false" data-role="teacher"><span>✏️</span><small>교사</small></button>
-          <button type="button" role="radio" aria-checked="false" data-role="admin"><span>⚙️</span><small>관리자</small></button>
+          <button type="button" role="radio" aria-checked="false" data-role="admin"><span>✏️</span><small>교사</small></button>
         </div>
-        <div class="banner" id="noAdmin" hidden>아직 관리자가 없습니다. <b>관리자</b>를 선택하고, <b>관리자 코드</b>를 입력하세요. (코드는 HTML 파일 맨 위 CONFIG의 ADMIN_CODE 값, 기본 ADMIN2026)</div>
+        <div class="banner" id="noAdmin" hidden>아직 교사 계정이 없습니다. <b>교사</b>를 선택하고 <b>입력 코드</b>(HTML 파일 맨 위 ADMIN_CODE, 기본 ADMIN2026)를 입력해 가입하세요.</div>
         <label class="ifield"><span id="suIdLabel">학번</span>
           <div class="ibox"><input id="suId" maxlength="20" required style="padding-left:12px" spellcheck="false" placeholder="예: 20101"></div>
         </label>
@@ -427,6 +432,7 @@ const SEED_SUBJECTS = [{"key":"g1s01","grade":1,"name":"공통국어2","r":{"mid
 const SEED_TEACHERS = {"강은지":["g1s05","g2s07","g3s09"],"양하영":["g1s05","g2s07","g3s09"],"김선아":["g1s06","g2s08","g3s10"],"이후정":["g1s06","g2s08","g3s10"],"박동희":["g1s08","g2s10","g3s12"],"오상림":["g1s08","g2s10","g3s12"],"임수빈":["g1s07","g2s09","g3s11"],"백민준":["g1s07","g2s09","g3s11"],"홍창욱":["g1s04","g2s03","g3s07","g3s08"],"임기묵":["g1s04","g2s03","g3s07","g3s08"],"조동기":["g1s04","g2s03","g3s07","g3s08"]};
 const LS_KEY = 'gradeSystemDb_v1', SS_KEY = 'gradeSystemSession_v1';
 const SESSION_MS = 12 * 3600 * 1000;
+let unlocked = false;   // 교사가 입력 코드로 잠금을 푼 상태(메모리에만 있어 새로고침·로그아웃하면 다시 잠깁니다)
 let db = null, memDb = null, memSession = null, storageOk = true;
 
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
@@ -629,7 +635,7 @@ async function route(method, u, body) {
   if (method === 'POST' && p === '/api/signup') {
     throttle('signup');
     const role = body.role, username = String(body.username || '').trim(), name = String(body.name || '').trim();
-    if (!['student', 'teacher', 'admin'].includes(role)) throw bad('가입 유형이 올바르지 않습니다.');
+    if (!['student', 'admin'].includes(role)) throw bad('가입 유형이 올바르지 않습니다.');
     if (!name || name.length > 30) throw bad('이름을 입력하세요.');
     checkNewPassword(body.password, username);
     let user;
@@ -652,7 +658,7 @@ async function route(method, u, body) {
     } else {
       if (!STAFF_RE.test(username)) throw bad('아이디는 영문·숫자·._- 3~20자로 입력하세요.');
       const need = role === 'admin' ? db.settings.adminCode : db.settings.teacherCode;
-      if (String(body.code || '').trim().toUpperCase() !== String(need).toUpperCase()) { noteFail('signup'); throw bad(role === 'admin' ? '관리자 코드가 올바르지 않습니다.' : '교사 코드가 올바르지 않습니다.', 403); }
+      if (String(body.code || '').trim().toUpperCase() !== String(need).toUpperCase()) { noteFail('signup'); throw bad('입력 코드가 올바르지 않습니다.', 403); }
       if (findByUsername(username)) throw bad('이미 사용 중인 아이디입니다.', 409);
       const id = 'u' + randHex(6);
       user = { id, username, name, role, ...(await hashPw(body.password)), createdAt: Date.now() };
@@ -676,14 +682,23 @@ async function route(method, u, body) {
   if (!me) throw bad('로그인이 필요합니다.', 401);
   const staff = isStaff(me), admin = me.role === 'admin';
   const needStaff = () => { if (!staff) throw bad('권한이 없습니다.', 403); };
-  const needAdmin = () => { if (!admin) throw bad('관리자만 사용할 수 있습니다.', 403); };
+  const needAdmin = () => { if (!admin) throw bad('선생님만 사용할 수 있습니다.', 403); };
 
-  if (method === 'POST' && p === '/api/logout') { setSession(null); return { ok: true }; }
+  if (method === 'POST' && p === '/api/logout') { unlocked = false; setSession(null); return { ok: true }; }
+  if (admin && !unlocked) {
+    if (method === 'POST' && p === '/api/unlock') {
+      throttle('unlock');
+      if (String(body.code || '').trim().toUpperCase() !== String(db.settings.adminCode).toUpperCase()) { noteFail('unlock'); throw bad('입력 코드가 올바르지 않습니다.', 403); }
+      unlocked = true; return { ok: true };
+    }
+    if (!(method === 'GET' && p === '/api/bootstrap')) throw bad('입력 코드를 입력해 잠금을 풀어 주세요.', 403);
+  }
+  if (method === 'POST' && p === '/api/unlock') return { ok: true };
 
   if (method === 'GET' && p === '/api/bootstrap') {
     const out = { me: publicUser(me), subjects: db.subjects };
-    if (staff) out.students = Object.values(db.users).filter(x => x.role === 'student').map(x => ({ id: x.id, username: x.username, name: x.name, grade: gradeOfUser(x), registered: !!x.hash }));
-    if (admin) {
+    if (staff && (!admin || unlocked)) out.students = Object.values(db.users).filter(x => x.role === 'student').map(x => ({ id: x.id, username: x.username, name: x.name, grade: gradeOfUser(x), registered: !!x.hash }));
+    if (admin && unlocked) {
       out.staff = Object.values(db.users).filter(isStaff).map(x => ({ id: x.id, username: x.username, name: x.name, role: x.role, subjects: x.subjects || [] }));
       out.settings = { adminCode: db.settings.adminCode, teacherCode: db.settings.teacherCode, openStudentSignup: db.settings.openStudentSignup };
     }
@@ -759,7 +774,7 @@ async function route(method, u, body) {
       }
       if (method === 'DELETE' && !sub) {
         if (t.id === me.id) throw bad('본인 계정은 삭제할 수 없습니다.');
-        if (t.role === 'admin' && Object.values(db.users).filter(x => x.role === 'admin').length <= 1) throw bad('마지막 관리자는 삭제할 수 없습니다.');
+        if (t.role === 'admin' && Object.values(db.users).filter(x => x.role === 'admin').length <= 1) throw bad('마지막 교사 계정은 삭제할 수 없습니다.');
         if (t.role === 'student') for (const k of Object.keys(db.scores)) if (k.startsWith(t.id + '__')) delete db.scores[k];
         delete db.users[t.id]; persist(); return { ok: true };
       }
@@ -785,7 +800,7 @@ async function route(method, u, body) {
     if (method === 'POST' && p === '/api/admin/import') {
       const d = body.data;
       if (!d || typeof d !== 'object' || typeof d.users !== 'object' || typeof d.scores !== 'object' || !Array.isArray(d.subjects)) throw bad('백업 파일 형식이 올바르지 않습니다.');
-      if (!Object.values(d.users).some(x => x && x.role === 'admin')) throw bad('관리자 계정이 없는 백업 파일입니다.');
+      if (!Object.values(d.users).some(x => x && x.role === 'admin')) throw bad('교사 계정이 없는 백업 파일입니다.');
       d.subjects = validateSubjects(d.subjects); db = d; persist(); setSession(null);
       return { ok: true };
     }
@@ -899,11 +914,11 @@ function applySuRole(r) {
   $('#suId').placeholder = st ? '예: 20101' : '예: hong2026';
   $('#suGradeBox').hidden = !(st && pub.openStudentSignup);
   $('#suCodeBox').hidden = st;
-  $('#suCodeLabel').textContent = r === 'admin' ? '관리자 코드' : '교사 코드';
-  $('#suSub').textContent = st ? '학생 명단에 등록된 학번과 이름으로 가입합니다.' : r === 'teacher' ? '교사 코드를 받은 선생님만 가입할 수 있습니다.' : '관리자 코드가 있어야 가입할 수 있습니다.';
+  $('#suCodeLabel').textContent = '입력 코드';
+  $('#suSub').textContent = st ? '학생 명단에 등록된 학번과 이름으로 가입합니다.' : '입력 코드를 아는 선생님만 가입할 수 있습니다.';
   $('#suHint').textContent = st
-    ? (pub.openStudentSignup ? '학번이 명단에 없어도 가입할 수 있습니다(관리자가 허용한 상태).' : '명단에 없는 학번이면 관리자에게 등록을 요청하세요. 이미 등록된 학생은 학번과 이름이 명단과 같아야 합니다.')
-    : r === 'teacher' ? '가입 후 담당 과목이 자동 연결되지 않으면 관리자에게 지정을 요청하세요.' : '관리자 코드는 이 HTML 파일 맨 위 CONFIG의 ADMIN_CODE 값입니다(기본 ADMIN2026). 관리자가 만들어진 뒤에는 관리자 화면에서 바꿀 수 있습니다.';
+    ? (pub.openStudentSignup ? '학번이 명단에 없어도 가입할 수 있습니다(선생님이 허용한 상태).' : '명단에 없는 학번이면 선생님에게 등록을 요청하세요. 이미 등록된 학생은 학번과 이름이 명단과 같아야 합니다.')
+    : '입력 코드는 이 HTML 파일 맨 위 CONFIG의 ADMIN_CODE 값입니다(기본 ADMIN2026). 점수를 입력·수정하려면 로그인할 때마다 이 코드를 다시 입력해야 합니다.';
   $('#noAdmin').hidden = pub.hasAdmin;
   $('#smsg').textContent = '';
 }
@@ -950,7 +965,7 @@ $('#signupForm').addEventListener('submit', async e => {
       grade: $('#suGrade').value ? Number($('#suGrade').value) : undefined, code: $('#suCode').value.trim()
     });
     $('#suPw').value = ''; $('#suPw2').value = ''; $('#suCode').value = '';
-    await enterApp(); toast('가입이 완료되었습니다.');
+    unlocked = suRole !== 'student'; await enterApp(); toast('가입이 완료되었습니다.');
   } catch (err) { fail('#signupForm', '#smsg', err.message); }
   setBusy(btn, false, '가입하기');
 });
@@ -962,7 +977,7 @@ async function enterApp() {
   $('#loginView').hidden = true; $('#app').hidden = false;
   $('#logout').hidden = false;
   const w = $('#who'); w.hidden = false;
-  w.textContent = me.role === 'admin' ? `관리자 · ${me.name}` : me.role === 'teacher' ? `${me.name} 선생님` : `${me.name} · ${me.username}`;
+  w.textContent = me.role === 'admin' ? `${me.name} 선생님` : me.role === 'teacher' ? `${me.name} 선생님` : `${me.name} · ${me.username}`;
   await render();
 }
 async function logout(silent) {
@@ -974,12 +989,13 @@ $('#logout').addEventListener('click', () => logout(false));
 
 /* ===== 화면 그리기 ===== */
 function tabList() {
-  if (me.role === 'admin') return [['entry', '성적 입력'], ['overview', '전체 현황'], ['students', '학생 관리'], ['setup', '과목·교사 설정'], ['account', '내 계정']];
+  if (me.role === 'admin') return [['entry', '성적 입력'], ['overview', '전체 현황'], ['students', '학생 관리'], ['setup', '과목 설정'], ['account', '내 계정']];
   if (me.role === 'teacher') return [['entry', '성적 입력'], ['overview', '전체 현황'], ['account', '내 계정']];
   return [['mine', '내 성적'], ['account', '내 계정']];
 }
 async function render(refresh) {
   if (!me) return;
+  if (me.role === 'admin' && !unlocked) { renderLock(); return; }
   const seq = ++renderSeq;
   const nav = $('#tabs'); nav.textContent = '';
   tabList().forEach(([k, label]) => nav.append(h('button', {
@@ -1334,7 +1350,7 @@ function viewSetup() {
       }));
     }
     return h('div', { class: 'subrow' },
-      h('div', { class: 'subtop' }, h('b', {}, t.name), h('span', { class: 'badge' }, t.role === 'admin' ? '관리자' : '교사'), h('span', { class: 'muted' }, `@${t.username} · ${names}`), h('span', { class: 'sp' }), reset, del), details);
+      h('div', { class: 'subtop' }, h('b', {}, t.name), h('span', { class: 'badge' }, '교사'), h('span', { class: 'muted' }, `@${t.username} · ${names}`), h('span', { class: 'sp' }), reset, del), details);
   });
   const codeRow = (key, label) => {
     const inp = h('input', { maxlength: '20', placeholder: '새 코드(영문 대문자·숫자 6자 이상)', style: 'text-transform:uppercase;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)', 'aria-label': label + ' 새 값' });
@@ -1342,10 +1358,10 @@ function viewSetup() {
       h('div', { class: 'codebox' }, h('code', {}, settings?.[key] || ''), inp, h('button', { class: 'btn sm', onclick: () => { if (inp.value.trim()) act(() => api('PUT', '/api/admin/settings', { [key]: inp.value.trim() }), '코드를 바꿨습니다.'); } }, '변경')));
   };
   return h('div', {},
-    h('section', { class: 'card' }, h('h2', {}, '가입 코드'),
-      codeRow('teacherCode', '교사 가입 코드'), codeRow('adminCode', '관리자 가입 코드'),
-      h('p', { class: 'fine' }, '교사·관리자는 회원가입 때 이 코드를 입력해야 합니다. 코드가 유출되면 바로 바꾸세요. 코드를 바꿔도 이미 가입한 계정에는 영향이 없습니다.')),
-    h('section', { class: 'card' }, h('h2', {}, `교사·관리자 계정 (${staff.length}명)`),
+    h('section', { class: 'card' }, h('h2', {}, '입력 코드'),
+      codeRow('adminCode', '입력 코드'),
+      h('p', { class: 'fine' }, '교사 가입과 점수 입력(잠금 해제) 때 이 코드를 입력해야 합니다. 코드가 유출되면 바로 바꾸세요.')),
+    h('section', { class: 'card' }, h('h2', {}, `교사 계정 (${staff.length}명)`),
       tRows.length ? tRows : h('div', { class: 'empty' }, '없습니다.'),
       h('p', { class: 'fine' }, '교사가 가입하면 이름이 일치하는 담당 과목이 자동 연결됩니다. 맞지 않으면 “담당 과목 변경”에서 지정하세요. 담당 교사가 없는 과목은 관리자가 입력합니다.')),
     grades,
@@ -1386,6 +1402,26 @@ function viewAccountBase() {
   catch (e) { showAuth('login'); }
 })();
 
+/* ----- 교사: 입력 코드 잠금 ----- */
+function renderLock() {
+  renderSeq++;
+  $('#tabs').textContent = '';
+  const inp = h('input', { type: 'password', maxlength: '20', placeholder: '입력 코드', autocomplete: 'off', 'aria-label': '입력 코드' });
+  const msg = h('div', { class: 'msg', role: 'alert' });
+  const go = async () => {
+    msg.textContent = '';
+    try { await api('POST', '/api/unlock', { code: inp.value }); unlocked = true; await render(true); }
+    catch (e) { msg.textContent = e.message; inp.select(); }
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  const v = $('#view'); v.textContent = '';
+  v.append(h('section', { class: 'card lockcard' },
+    h('div', { class: 'lockic' }, '🔒'), h('h2', {}, '점수를 입력하려면 코드를 입력하세요'),
+    h('p', { class: 'muted' }, '입력 코드를 알아야 점수와 학생 명단을 보거나 고칠 수 있습니다.'),
+    inp, msg, h('button', { class: 'btn primary', onclick: go }, '잠금 해제')));
+  setTimeout(() => inp.focus(), 50);
+}
+
 /* ----- 관리자: 백업·복원 (데이터가 이 브라우저에만 있으므로 꼭 필요합니다) ----- */
 function viewAccount() {
   const base = viewAccountBase();
@@ -1420,8 +1456,8 @@ function viewAccount() {
     if (!token) { m.textContent = '토큰을 입력하세요.'; return; }
     CONFIG.GITHUB_REPO = repo; CONFIG.GITHUB_TOKEN = token; SYNC = true;
     try {
-      const r = await gh('GET', '');                       // 저장소 접근 확인
-      if (!r.ok) throw ghError(r);
+      const r = await gh('GET', '/contents/' + encodeURI(CONFIG.GITHUB_PATH) + '?ref=' + encodeURIComponent(CONFIG.GITHUB_BRANCH));   // 실제로 쓰는 Contents 권한으로 확인
+      if (!r.ok && r.status !== 404) throw ghError(r);
       sessionStorage.setItem('gs_gh', JSON.stringify({ repo, token })); try { localStorage.setItem('gs_repo', repo); } catch (e) { }
       location.reload();
     } catch (e) { CONFIG.GITHUB_REPO = ''; CONFIG.GITHUB_TOKEN = ''; SYNC = false; m.textContent = e.message; }
