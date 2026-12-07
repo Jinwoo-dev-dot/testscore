@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>성적 입력·조회 시스템</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f4f6f3;--surface:#fff;--ink:#1c2420;--muted:#65706a;--line:#dfe4de;--brand:#1f6f5c;--brand-ink:#fff;--accent:#c9772b;--danger:#b3372d;--soft:#e5f0eb;--warn:#fff4e0}
+@media(prefers-color-scheme:dark){:root{--bg:#111716;--surface:#192120;--ink:#e8eeeb;--muted:#92a09a;--line:#2a3532;--brand:#4fb394;--brand-ink:#0c1512;--accent:#e0a060;--danger:#ef7a6e;--soft:#1f312b;--warn:#352a17}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans KR",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- 상단 바 -->
+<style>
+.top{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.logo i{width:30px;height:30px;border-radius:8px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-style:normal;font-size:16px}
+.top .sp{flex:1}
+.chip{padding:4px 12px;border-radius:99px;background:var(--soft);font-size:13px;font-weight:500}
+.btn{border:1px solid var(--line);background:var(--surface);padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--brand)}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.primary:disabled{opacity:.45;cursor:default}
+.btn.danger{color:var(--danger)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+</style>
+<header class="top">
+  <div class="logo"><i>성</i><span>성적 입력·조회 시스템</span></div>
+  <div class="sp"></div>
+  <span class="chip" id="who" hidden></span>
+  <button class="btn" id="logout" hidden>로그아웃</button>
+</header>
+
+<!-- 로그인 -->
+<style>
+.login-wrap{min-height:calc(100vh - 61px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.hero{position:relative;overflow:hidden;color:#fff;padding:56px 52px;display:flex;flex-direction:column;justify-content:space-between;gap:32px;background:linear-gradient(150deg,#0f4a3e 0%,#1b7a64 55%,#2c9c82 100%)}
+.hero::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-140px;top:-120px;background:rgba(255,255,255,.07)}
+.hero::after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;left:-100px;bottom:-110px;background:rgba(255,255,255,.06)}
+.hero>*{position:relative;z-index:1}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;letter-spacing:.02em;background:rgba(255,255,255,.14);padding:6px 14px;border-radius:99px;align-self:flex-start}
+.hero h2{font-size:clamp(28px,3.4vw,40px);line-height:1.25;margin:18px 0 14px;font-weight:700;letter-spacing:-.02em}
+.hero p{margin:0;max-width:420px;color:rgba(255,255,255,.82);font-size:15px}
+.hero ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.hero li{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:rgba(255,255,255,.9)}
+.hero li i{flex:none;width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-style:normal;font-size:14px}
+.hero svg{width:100%;max-width:360px;height:auto;opacity:.95}
+.panel{display:grid;place-items:center;padding:32px 24px}
+.login{width:100%;max-width:400px}
+.login h1{margin:0;font-size:26px;letter-spacing:-.02em}
+.login .sub{margin:6px 0 0;color:var(--muted);font-size:14px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg);border:1px solid var(--line);padding:4px;border-radius:12px;margin:22px 0 20px}
+.seg button{border:0;background:none;padding:10px 6px;border-radius:9px;cursor:pointer;font-weight:500;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;transition:background .15s,color .15s}
+.seg button span{font-size:18px;line-height:1}
+.seg button small{font-size:13px}
+.seg button[aria-checked=true]{background:var(--surface);color:var(--brand);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.seg button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.ifield{margin-bottom:14px}
+.ifield>span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:500}
+.ibox{position:relative}
+.ibox svg.ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted);pointer-events:none}
+.ibox input{width:100%;padding:12px 44px 12px 40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);transition:border-color .15s,box-shadow .15s}
+.ibox input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;color:var(--muted);padding:8px;border-radius:8px;display:grid;place-items:center}
+.eye:hover{color:var(--brand)}
+.eye svg{width:18px;height:18px}
+.caps{font-size:12px;color:var(--accent);margin-top:6px}
+.opts{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin:2px 0 6px}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.opts input{accent-color:var(--brand)}
+.msg{min-height:20px;font-size:13px;color:var(--danger);margin:6px 0 8px}
+.login .go{width:100%;padding:13px;font-size:15px;font-weight:700;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.login.shake{animation:shake .4s}
+.hint{font-size:13px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:16px}
+.setup{border-top:1px dashed var(--line);margin-top:20px;padding-top:16px}
+.setup h2{font-size:15px;margin:0 0 10px}
+@media(max-width:860px){.login-wrap{grid-template-columns:1fr}.hero{padding:28px 24px;gap:16px}.hero ul,.hero svg{display:none}.hero h2{margin:12px 0 8px}}
+</style>
+<main class="login-wrap" id="loginView">
+  <section class="hero" aria-hidden="false">
+    <div>
+      <span class="kicker">2026학년도 2학기 · 성적 관리</span>
+      <h2>내 성적을<br>한눈에, 입력은 간편하게</h2>
+      <p>중간·기말고사와 수행평가를 과목별로 입력하고, 반영비율에 맞춰 자동으로 환산해 보여 줍니다.</p>
+    </div>
+    <svg viewBox="0 0 360 150" fill="none" role="img" aria-label="성적 막대 그래프 일러스트">
+      <rect x="10" y="80" width="36" height="60" rx="8" fill="#fff" fill-opacity=".28"/>
+      <rect x="62" y="52" width="36" height="88" rx="8" fill="#fff" fill-opacity=".4"/>
+      <rect x="114" y="66" width="36" height="74" rx="8" fill="#fff" fill-opacity=".3"/>
+      <rect x="166" y="28" width="36" height="112" rx="8" fill="#fff" fill-opacity=".6"/>
+      <rect x="218" y="44" width="36" height="96" rx="8" fill="#fff" fill-opacity=".4"/>
+      <rect x="270" y="12" width="36" height="128" rx="8" fill="#fff" fill-opacity=".85"/>
+      <path d="M28 70 L80 42 L132 56 L184 18 L236 34 L288 4" stroke="#ffd9a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="288" cy="4" r="5" fill="#ffd9a8"/>
+    </svg>
+    <ul>
+      <li><i>🎓</i><span><b>학생</b> · 학기별 점수와 환산 합계 확인</span></li>
+      <li><i>✏️</i><span><b>교사</b> · 담당 과목 점수 입력과 반 현황</span></li>
+      <li><i>⚙️</i><span><b>관리자</b> · 학생·과목·반영비율 관리</span></li>
+    </ul>
+  </section>
+  <section class="panel">
+    <form class="login" id="loginForm" autocomplete="off">
+      <h1>로그인</h1>
+      <p class="sub" id="roleSub">학번과 비밀번호를 입력하세요.</p>
+      <div class="seg" role="radiogroup" aria-label="로그인 유형">
+        <button type="button" role="radio" aria-checked="true" data-role="student"><span>🎓</span><small>학생</small></button>
+        <button type="button" role="radio" aria-checked="false" data-role="teacher"><span>✏️</span><small>교사</small></button>
+        <button type="button" role="radio" aria-checked="false" data-role="admin"><span>⚙️</span><small>관리자</small></button>
+      </div>
+      <label class="ifield" id="idField"><span id="idLabel">학번</span>
+        <div class="ibox">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+          <input id="lid" maxlength="20" placeholder="예: 20101" autocomplete="username" spellcheck="false">
+        </div>
+      </label>
+      <label class="ifield"><span>비밀번호</span>
+        <div class="ibox">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <input id="lpw" type="password" required placeholder="비밀번호" autocomplete="current-password">
+          <button type="button" class="eye" id="eye" aria-label="비밀번호 보기" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="caps" id="caps" hidden>Caps Lock이 켜져 있습니다.</div>
+      </label>
+      <div class="opts"><label><input type="checkbox" id="remember"> 아이디 저장</label></div>
+      <div class="msg" id="lmsg" role="alert"></div>
+      <button class="btn primary go" id="lbtn" type="submit" disabled>데이터 불러오는 중…</button>
+      <div class="hint" id="roleHint">학생의 처음 비밀번호는 학번과 같습니다. 잊었다면 관리자에게 초기화를 요청하세요.</div>
+      <div class="setup" id="setupBox" hidden>
+        <h2>처음 사용하시나요? 관리자 비밀번호 설정</h2>
+        <label class="ifield"><span>새 관리자 비밀번호 (4자 이상)</span><div class="ibox"><input id="tpw" type="password" minlength="4" style="padding-left:12px" autocomplete="new-password"></div></label>
+        <button class="btn" id="tsetup" type="button">관리자 계정 만들기</button>
+      </div>
+      <div class="hint" id="noTeacher" hidden>아직 관리자 계정이 만들어지지 않았습니다. 관리자가 먼저 설정해야 합니다.</div>
+    </form>
+  </section>
+</main>
+
+<!-- 메인 화면 -->
+<style>
+.shell{max-width:1120px;margin:0 auto;padding:20px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
+.tab{border:0;background:none;padding:10px 16px;cursor:pointer;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--brand);border-color:var(--brand)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.card h2{margin:0 0 12px;font-size:17px}
+.muted{color:var(--muted)}
+.empty{padding:40px 16px;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:14px;z-index:20;max-width:90vw}
+</style>
+<div class="shell" id="app" hidden>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <div id="view"></div>
+</div>
+
+<!-- 성적표(공통) -->
+<style>
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.sum div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.sum small{display:block;color:var(--muted);font-size:13px}
+.sum b{font-size:26px;font-weight:700}
+.tw{overflow-x:auto}
+table.gt{width:100%;border-collapse:collapse;min-width:520px}
+.gt th,.gt td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--line)}
+.gt thead th{font-size:13px;color:var(--muted);font-weight:500}
+.gt tbody th{text-align:left;font-weight:500}
+.gt tfoot td,.gt tfoot th{font-weight:700;background:var(--bg);border-bottom:0}
+.gt input{width:84px;padding:6px 8px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.gt input.bad{border-color:var(--danger);background:var(--warn)}
+.gt td.avg{font-variant-numeric:tabular-nums;font-weight:500;min-width:110px}
+.bar{height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);width:0}
+.cardhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cardhead h2{margin:0}
+.cardhead .sp{flex:1}
+</style>
+
+<!-- 교사: 성적 입력 / 전체 현황 / 학생 관리 / 과목 -->
+<style>
+.entry{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start}
+@media(max-width:760px){.entry{grid-template-columns:1fr}}
+.side{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.side input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-bottom:8px}
+.slist{max-height:60vh;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.sitem{display:flex;justify-content:space-between;gap:8px;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;cursor:pointer}
+.sitem:hover{background:var(--bg)}
+.sitem[aria-current=true]{background:var(--soft);color:var(--brand);font-weight:700}
+.sitem small{color:var(--muted)}
+.dirty{font-size:13px;color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row .field{margin:0;flex:1;min-width:140px}
+.list{width:100%;border-collapse:collapse}
+.list td,.list th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+.list td.act{text-align:right;white-space:nowrap}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 12px;margin:0 8px 8px 0;background:var(--soft);border-radius:99px}
+.tag button{border:0;background:none;cursor:pointer;color:var(--muted);padding:2px 6px}
+.fine{font-size:13px;color:var(--muted);margin:8px 0 0}
+</style>
+
+<style>
+.num{width:64px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);text-align:center}
+.sumtag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.sumtag.ok{background:var(--soft);color:var(--brand)}
+.sumtag.no{background:var(--warn);color:var(--danger)}
+.checks{display:flex;flex-wrap:wrap;gap:4px 14px}
+.checks label{white-space:nowrap}
+.list input[type=checkbox]{accent-color:var(--brand)}
+.field select{width:100%}
+.cardhead{flex-wrap:wrap}
+</style>
+<style>
+.raw{display:block;font-size:11px;font-weight:400;color:var(--muted);line-height:1.3;margin-top:2px}
+.gt td.na{color:var(--muted)}
+.gt.entry th.perf{background:var(--soft)}
+.gt.entry thead th{min-width:86px;vertical-align:bottom}
+.gt.entry thead th:first-child{min-width:60px}
+.subrow{border-top:1px solid var(--line);padding:12px 0}
+.subrow:first-of-type{border-top:0}
+.subtop{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.subtop .sp{flex:1}
+.nm{width:150px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.mini{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.subrow details{margin-top:8px}
+.subrow summary{cursor:pointer;color:var(--brand);font-size:13px}
+.subrow textarea{width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px}
+.cgrp{margin:8px 0}
+.cgrp .checks{margin-top:4px}
+.list select,.row select,select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+</style>
+<style>
+.field{display:block;margin-bottom:14px}
+.field span{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+</style>
+<script>
+/* ===== 기본 도구 ===== */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, '');
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) {
+    if (c == null || c === false) continue;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+function toast(t) {
+  const old = $('.toast'); if (old) old.remove();
+  const e = h('div', { class: 'toast', role: 'status' }, t);
+  document.body.append(e);
+  setTimeout(() => e.remove(), 3200);
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ===== 상태 ===== */
+const INIT_PW = '1234';                                // 교사 초기 비밀번호
+let db = null, user = null, canEdit = false, canWrite = null, loaded = 0;
+let config = null, adminCfg = null, teachers = {}, students = {}, scores = {};
+let session = null, tab = 'entry', pending = false;
+let entKey = null, entSem = '1', draft = {}, draftKey = null;
+const dirtyIds = new Set();
+let ovGrade = 1, ovKey = 'all', ovSem = '1';
+
+/* 과목: {key,name,grade,r:{mid,fin,perf}(반영비율 %),items:[{n,m}](수행 세부영역·영역만점)} */
+const subjList = () => (config && Array.isArray(config.subjects) ? config.subjects : []).filter(x => x && x.key && x.name && x.grade);
+const ratio = (s, c) => Number(s.r && s.r[c]) || 0;
+const itemsOf = s => ratio(s, 'perf') > 0 ? (Array.isArray(s.items) && s.items.length ? s.items : [{ n: '수행평가', m: 100 }]) : [];
+const rawPerfMax = s => itemsOf(s).reduce((p, i) => p + Number(i.m), 0);
+const ratioSum = s => ratio(s, 'mid') + ratio(s, 'fin') + ratio(s, 'perf');
+const sortedIds = () => Object.keys(students).sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
+const sortedTeachers = () => Object.keys(teachers).sort((a, b) => teachers[a].name.localeCompare(teachers[b].name, 'ko'));
+const clone = o => JSON.parse(JSON.stringify(o || {}));
+const sdoc = (sid, key) => scores[sid + '__' + key]?.v;
+const gradeOf = sid => {
+  const g = Number(students[sid]?.grade);
+  if (g >= 1 && g <= 3) return g;
+  const f = Number(String(sid)[0]); return f >= 1 && f <= 3 ? f : null;
+};
+const gradeSubjects = g => subjList().filter(s => s.grade === g);
+
+/* ===== 계산 (지필 100점 → 반영비율 환산, 수행 영역만점 합 → 반영비율 환산) ===== */
+const isNum = x => typeof x === 'number' && isFinite(x);
+function mean(a) { const v = a.filter(isNum); return v.length ? v.reduce((p, c) => p + c, 0) / v.length : null; }
+const fmt = n => n == null ? '–' : String(Math.round(n * 100) / 100);
+function conv(s, src, sem) {
+  const d = src?.[sem] || {};
+  const mid = ratio(s, 'mid') > 0 && isNum(d.mid) ? d.mid / 100 * ratio(s, 'mid') : null;
+  const fin = ratio(s, 'fin') > 0 && isNum(d.fin) ? d.fin / 100 * ratio(s, 'fin') : null;
+  let perf = null, praw = null;
+  const its = itemsOf(s);
+  if (its.length) {
+    const vals = its.map((_, i) => d.pd?.['p' + i]);
+    if (vals.some(isNum)) { praw = vals.filter(isNum).reduce((p, c) => p + c, 0); perf = praw / rawPerfMax(s) * ratio(s, 'perf'); }
+  }
+  const parts = [mid, fin, perf].filter(isNum);
+  return { mid, fin, perf, praw, total: parts.length ? parts.reduce((p, c) => p + c, 0) : null };
+}
+
+/* ===== 암호 ===== */
+async function sha(pw, salt) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pw));
+  return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+const newSalt = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join('');
+
+/* ===== 데이터 연결 ===== */
+async function init() {
+  const timer = setTimeout(() => { $('#lbtn').textContent = '데이터를 불러오지 못했습니다'; }, 10000);
+  try { db = await claude.use('db'); user = await claude.use('user'); } catch (e) { db = null; }
+  if (!db) {
+    clearTimeout(timer);
+    $('#lbtn').textContent = '이 화면에서는 사용할 수 없습니다 (로그인된 Claude 계정으로 열어 주세요)';
+    return;
+  }
+  try { canEdit = !!(await user?.canEdit()); } catch (e) { canEdit = false; }
+  try { canWrite = user ? await user.can('data.write') : null; } catch (e) { canWrite = null; }
+  const first = { c: true, a: true, t: true, s: true, sc: true };
+  const err = e => { clearTimeout(timer); $('#lbtn').textContent = '데이터 오류: ' + (e && e.code || '알 수 없음'); };
+  const step = k => {
+    if (first[k]) { first[k] = false; loaded++; if (loaded === 5) { clearTimeout(timer); onReady(); } }
+    else afterData();
+  };
+  db.doc('config/main').onSnapshot(s => { config = s.exists ? s.data() : null; step('c'); }, err);
+  db.doc('config/teacher').onSnapshot(s => { adminCfg = s.exists ? s.data() : null; step('a'); }, err);
+  db.collection('teachers').onSnapshot(q => { teachers = {}; q.docs.forEach(d => teachers[d.id] = d.data()); step('t'); }, err);
+  db.collection('students').onSnapshot(q => { students = {}; q.docs.forEach(d => students[d.id] = d.data()); step('s'); }, err);
+  db.collection('scores').onSnapshot(q => { scores = {}; q.docs.forEach(d => scores[d.id] = d.data()); step('sc'); }, err);
+}
+function onReady() { restoreSession(); applyRole(loginRole); afterData(); }
+function afterData() {
+  if (loaded < 5) return;
+  updateLoginView();
+  if (session) {
+    if (session.role === 'student' && !students[session.id]) { logout(); return; }
+    if (session.role === 'teacher' && !teachers[session.id]) { logout(); return; }
+    requestRender();
+  }
+}
+function updateLoginView() {
+  const b = $('#lbtn');
+  if (!busy) { b.disabled = false; b.textContent = '로그인'; }
+  const adm = loginRole === 'admin';
+  $('#setupBox').hidden = !(adm && !adminCfg && canEdit);
+  $('#noTeacher').hidden = !(adm && !adminCfg && !canEdit);
+}
+let loginRole = 'student', busy = false;
+const ROLE = {
+  student: { label: '학번', ph: '예: 20101', sub: '학번과 비밀번호를 입력하세요.', hint: '학생의 처음 비밀번호는 학번과 같습니다. 잊었다면 관리자에게 초기화를 요청하세요.' },
+  teacher: { label: '이름', ph: '예: 홍길동', sub: '이름과 비밀번호를 입력하세요.', hint: '교사의 처음 비밀번호는 1234입니다. 로그인 후 “내 계정”에서 바꿀 수 있습니다.' },
+  admin: { sub: '관리자 비밀번호를 입력하세요.', hint: '관리자 기능은 이 페이지의 편집 권한이 있는 Claude 계정에서만 사용할 수 있습니다.' }
+};
+function applyRole(r) {
+  loginRole = r;
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.role === r)));
+  const R = ROLE[r];
+  $('#idField').hidden = r === 'admin';
+  if (r !== 'admin') { $('#idLabel').textContent = R.label; $('#lid').placeholder = R.ph; }
+  $('#roleSub').textContent = R.sub; $('#roleHint').textContent = R.hint;
+  $('#lmsg').textContent = '';
+  try { const sv = JSON.parse(localStorage.getItem('gradeLastId') || 'null'); $('#lid').value = sv && sv.role === r ? sv.id : ''; $('#remember').checked = !!(sv && sv.role === r); } catch (e) { }
+  updateLoginView();
+  (r === 'admin' ? $('#lpw') : $('#lid')).focus();
+}
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => applyRole(b.dataset.role)));
+$('#eye').addEventListener('click', () => {
+  const p = $('#lpw'), show = p.type === 'password';
+  p.type = show ? 'text' : 'password'; $('#eye').setAttribute('aria-pressed', String(show)); $('#eye').setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+});
+$('#lpw').addEventListener('keyup', e => { $('#caps').hidden = !(e.getModifierState && e.getModifierState('CapsLock')); });
+$('#lpw').addEventListener('blur', () => { $('#caps').hidden = true; });
+function loginFail(t) { $('#lmsg').textContent = t; const f = $('#loginForm'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
+
+/* ===== 로그인 ===== */
+function restoreSession() {
+  try {
+    const s = JSON.parse(sessionStorage.getItem('gradeSession2') || 'null');
+    if (!s) return;
+    const ok = s.role === 'admin' ? (adminCfg && canEdit) : s.role === 'teacher' ? teachers[s.id] : students[s.id];
+    if (ok) { session = s; setDefaultTab(); showApp(); }
+  } catch (e) { /* 저장소를 쓸 수 없는 경우 무시 */ }
+}
+function setDefaultTab() { tab = session.role === 'student' ? 'mine' : 'entry'; }
+function startSession(s) {
+  session = s;
+  try { sessionStorage.setItem('gradeSession2', JSON.stringify(s)); } catch (e) { }
+  setDefaultTab(); showApp();
+}
+function whoLabel() {
+  if (session.role === 'admin') return '관리자';
+  if (session.role === 'teacher') return (teachers[session.id]?.name || '') + ' 선생님';
+  return (students[session.id]?.name || session.id) + ' · ' + session.id;
+}
+function showApp() {
+  $('#loginView').hidden = true;
+  $('#app').hidden = false;
+  $('#logout').hidden = false;
+  const w = $('#who'); w.hidden = false; w.textContent = whoLabel();
+  render();
+}
+function logout() {
+  session = null; dirtyIds.clear(); draftKey = null;
+  try { sessionStorage.removeItem('gradeSession2'); } catch (e) { }
+  $('#app').hidden = true; $('#loginView').hidden = false;
+  $('#logout').hidden = true; $('#who').hidden = true;
+  $('#lpw').value = ''; $('#lmsg').textContent = '';
+  if (loaded >= 5) applyRole(loginRole);
+}
+$('#logout').addEventListener('click', async () => { await saveDraft(); logout(); });
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (busy) return;
+  const pw = $('#lpw').value, id = loginRole === 'admin' ? 'admin' : $('#lid').value.trim();
+  $('#lmsg').textContent = '';
+  if (!id) { loginFail(loginRole === 'student' ? '학번을 입력하세요.' : '이름을 입력하세요.'); return; }
+  const bad = loginRole === 'student' ? '학번 또는 비밀번호가 올바르지 않습니다.' : loginRole === 'teacher' ? '이름 또는 비밀번호가 올바르지 않습니다.' : '비밀번호가 올바르지 않습니다.';
+  busy = true; const b = $('#lbtn'); b.disabled = true; b.textContent = ''; b.append(h('span', { class: 'spin' }), '확인 중…');
+  const done = () => { busy = false; updateLoginView(); };
+  try {
+    let ok = null;
+    if (loginRole === 'admin') {
+      if (!adminCfg) { loginFail('관리자 계정이 아직 만들어지지 않았습니다.'); return done(); }
+      if (await sha(pw, adminCfg.salt) !== adminCfg.hash) { loginFail(bad); return done(); }
+      if (!canEdit) { loginFail('관리자 기능은 이 페이지의 편집 권한이 있는 계정에서만 쓸 수 있습니다.'); return done(); }
+      ok = { role: 'admin', id: 'admin' };
+    } else if (loginRole === 'student') {
+      const s = students[id];
+      if (!s || await sha(pw, s.salt) !== s.hash) { loginFail(bad); return done(); }
+      ok = { role: 'student', id };
+    } else {
+      const tid = Object.keys(teachers).find(k => teachers[k].name === id);
+      if (!tid || await sha(pw, teachers[tid].salt) !== teachers[tid].hash) { loginFail(bad); return done(); }
+      if (canWrite === false) { loginFail('점수를 저장하려면 이 페이지에 대한 Contributor(참여자) 이상 권한이 필요합니다. 관리자에게 초대를 요청하세요.'); return done(); }
+      ok = { role: 'teacher', id: tid };
+    }
+    try {
+      if (loginRole !== 'admin' && $('#remember').checked) localStorage.setItem('gradeLastId', JSON.stringify({ role: loginRole, id }));
+      else localStorage.removeItem('gradeLastId');
+    } catch (e) { }
+    busy = false; updateLoginView(); startSession(ok);
+  } catch (err) { loginFail('로그인 중 오류가 발생했습니다.'); done(); }
+});
+$('#tsetup').addEventListener('click', async () => {
+  const pw = $('#tpw').value;
+  if (pw.length < 4) { $('#lmsg').textContent = '비밀번호는 4자 이상이어야 합니다.'; return; }
+  try {
+    const salt = newSalt();
+    await db.doc('config/teacher').set({ salt, hash: await sha(pw, salt), createdAt: Date.now() });
+    $('#lmsg').textContent = ''; $('#tpw').value = '';
+    toast('관리자 계정을 만들었습니다. 위에 비밀번호를 입력해 로그인하세요.');
+  } catch (e) { $('#lmsg').textContent = '저장하지 못했습니다. 편집 권한을 확인해 주세요.'; }
+});
+
+/* ===== 화면 그리기 ===== */
+function blocked() {
+  if (dirtyIds.size) return true;
+  const a = document.activeElement;
+  return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.closest('#view') && a.value !== '');
+}
+function requestRender() {
+  if (blocked()) { pending = true; return; }
+  pending = false; render();
+}
+document.addEventListener('focusout', () => {
+  if (pending) setTimeout(() => { if (pending && !blocked()) requestRender(); }, 80);
+});
+function tabList() {
+  if (session.role === 'admin') return [['entry', '성적 입력'], ['overview', '전체 현황'], ['students', '학생 관리'], ['setup', '과목·교사 설정']];
+  if (session.role === 'teacher') return [['entry', '성적 입력'], ['overview', '전체 현황'], ['account', '내 계정']];
+  return [['mine', '내 성적']];
+}
+function render() {
+  if (!session) return;
+  const nav = $('#tabs'); nav.textContent = '';
+  tabList().forEach(([k, label]) => nav.append(h('button', {
+    class: 'tab', role: 'tab', 'aria-selected': String(k === tab),
+    onclick: async () => { if (!(await saveDraft())) return; tab = k; render(); }
+  }, label)));
+  const v = $('#view'); v.textContent = '';
+  if (session.role === 'student') v.append(viewStudent(session.id));
+  else if (tab === 'entry') v.append(viewEntry());
+  else if (tab === 'overview') v.append(viewOverview());
+  else if (tab === 'students') v.append(viewStudents());
+  else if (tab === 'setup') v.append(viewSetup());
+  else v.append(viewAccount());
+}
+const ratioText = s => [['mid', '중간'], ['fin', '기말'], ['perf', '수행']].filter(([c]) => ratio(s, c) > 0).map(([c, n]) => `${n} ${ratio(s, c)}%`).join(' · ');
+const gradeLabel = g => g + '학년';
+
+/* ----- 학생: 내 성적 ----- */
+function studentSemCard(id, sem, subs) {
+  const rows = subs.map(s => {
+    const src = sdoc(id, s.key), c = conv(s, src, sem), d = src?.[sem] || {};
+    const cell = (val, raw) => h('td', {}, fmt(val), raw ? h('span', { class: 'raw' }, raw) : null);
+    return h('tr', {},
+      h('th', { scope: 'row' }, s.name, h('span', { class: 'raw' }, ratioText(s))),
+      ratio(s, 'mid') > 0 ? cell(c.mid, isNum(d.mid) ? `원점수 ${d.mid}` : '') : h('td', { class: 'na' }, '·'),
+      ratio(s, 'fin') > 0 ? cell(c.fin, isNum(d.fin) ? `원점수 ${d.fin}` : '') : h('td', { class: 'na' }, '·'),
+      ratio(s, 'perf') > 0 ? cell(c.perf, c.praw != null ? `${fmt(c.praw)} / ${rawPerfMax(s)}` : '') : h('td', { class: 'na' }, '·'),
+      h('td', { class: 'avg' }, fmt(c.total), h('div', { class: 'bar' }, h('i', { style: `width:${c.total == null ? 0 : Math.min(100, c.total)}%` }))));
+  });
+  const avg = mean(subs.map(s => conv(s, sdoc(id, s.key), sem).total));
+  const foot = h('tr', {}, h('th', { scope: 'row', style: 'text-align:left' }, '과목 평균'), h('td', {}), h('td', {}), h('td', {}), h('td', { class: 'avg' }, fmt(avg)));
+  return h('section', { class: 'card' }, h('div', { class: 'cardhead' }, h('h2', {}, sem + '학기'), h('small', { class: 'muted' }, '환산 점수 (합계 100점 만점)')),
+    h('div', { class: 'tw' }, h('table', { class: 'gt' },
+      h('thead', {}, h('tr', {}, h('th', { style: 'text-align:left' }, '과목'), h('th', {}, '중간고사'), h('th', {}, '기말고사'), h('th', {}, '수행평가'), h('th', {}, '합계'))),
+      h('tbody', {}, rows), h('tfoot', {}, foot))));
+}
+function viewStudent(id) {
+  const g = gradeOf(id), subs = g ? gradeSubjects(g) : [];
+  if (!subs.length) return h('div', { class: 'card empty' }, g ? '이 학년의 과목이 아직 설정되지 않았습니다.' : '학년 정보가 없습니다. 관리자에게 문의하세요.');
+  const tot = sem => mean(subs.map(s => conv(s, sdoc(id, s.key), sem).total));
+  const s1 = tot('1'), s2 = tot('2');
+  const any = Object.keys(scores).some(k => k.startsWith(id + '__'));
+  return h('div', {},
+    h('div', { class: 'sum' },
+      h('div', {}, h('small', {}, '학년'), h('b', {}, g + '학년')),
+      h('div', {}, h('small', {}, '1학기 과목 평균'), h('b', {}, fmt(s1))),
+      h('div', {}, h('small', {}, '2학기 과목 평균'), h('b', {}, fmt(s2))),
+      h('div', {}, h('small', {}, '연간 평균'), h('b', {}, fmt(mean([s1, s2]))))),
+    any ? null : h('p', { class: 'muted' }, '아직 입력된 성적이 없습니다. “–”는 미입력, “·”은 해당 평가가 없는 과목입니다.'),
+    studentSemCard(id, '1', subs), studentSemCard(id, '2', subs),
+    h('p', { class: 'fine' }, '중간·기말고사는 100점 만점 점수를 반영비율로, 수행평가는 영역별 만점 합계를 반영비율로 환산한 점수입니다.'));
+}
+
+/* ----- 교사/관리자: 성적 입력 (과목 하나, 해당 학년 학생 전체) ----- */
+function allowedSubjects() {
+  const all = subjList();
+  if (session.role === 'admin') return all;
+  const ks = teachers[session.id]?.subjects || [];
+  return all.filter(s => ks.includes(s.key));
+}
+async function saveDraft() {
+  if (!dirtyIds.size) return true;
+  const key = draftKey; let fail = false;
+  for (const sid of [...dirtyIds]) {
+    try {
+      await db.doc('scores/' + sid + '__' + key).set({ v: draft[sid] || {}, updatedAt: Date.now(), by: session.id });
+      dirtyIds.delete(sid); await sleep(60);
+    } catch (e) { fail = true; break; }
+  }
+  toast(fail ? '저장하지 못했습니다. 권한을 확인해 주세요.' : '저장했습니다.');
+  return !fail;
+}
+function viewEntry() {
+  const subs = allowedSubjects();
+  if (!subs.length) return h('div', { class: 'card empty' }, session.role === 'admin' ? '과목이 아직 없습니다. “과목·교사 설정”에서 추가하세요.' : '담당 과목이 지정되지 않았습니다. 관리자에게 문의하세요.');
+  if (!entKey || !subs.find(s => s.key === entKey)) entKey = subs[0].key;
+  const sub = subs.find(s => s.key === entKey);
+  const ids = sortedIds().filter(id => gradeOf(id) === sub.grade);
+  if (draftKey !== entKey || !dirtyIds.size) {
+    draft = {}; ids.forEach(id => { draft[id] = clone(sdoc(id, entKey)); }); draftKey = entKey;
+  }
+  const sel = (opts, cur, on, label) => h('label', { class: 'field' }, h('span', {}, label),
+    h('select', { onchange: e => on(e.target.value, e.target) }, opts.map(([k, n]) => h('option', { value: k, selected: k === cur }, n))));
+  const saveBtn = h('button', { class: 'btn primary', disabled: true, onclick: async () => { await saveDraft(); upd(); } }, '저장');
+  const status = h('span', { class: 'dirty' });
+  function upd() { saveBtn.disabled = !dirtyIds.size; status.textContent = dirtyIds.size ? `저장하지 않은 학생 ${dirtyIds.size}명` : ''; }
+  const search = h('input', {
+    placeholder: '이름 또는 학번 검색', 'aria-label': '학생 검색', style: 'max-width:200px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)',
+    oninput: () => { const q = search.value.trim().toLowerCase(); tb.querySelectorAll('tr').forEach(r => { r.hidden = q && !r.dataset.k.includes(q); }); }
+  });
+  /* 입력 칸 정의: 필드 이름, 제목, 만점 */
+  const fields = [];
+  if (ratio(sub, 'mid') > 0) fields.push({ f: 'mid', t: '중간고사', m: 100, sub: `100점 만점 → ${ratio(sub, 'mid')}%` });
+  if (ratio(sub, 'fin') > 0) fields.push({ f: 'fin', t: '기말고사', m: 100, sub: `100점 만점 → ${ratio(sub, 'fin')}%` });
+  itemsOf(sub).forEach((it, i) => fields.push({ f: 'p' + i, t: it.n, m: Number(it.m), sub: `만점 ${it.m}`, perf: true }));
+  const setVal = (sid, f, v) => {
+    draft[sid] = draft[sid] || {}; const d = (draft[sid][entSem] = draft[sid][entSem] || {});
+    if (f[0] === 'p') { d.pd = d.pd || {}; if (v == null) delete d.pd[f]; else d.pd[f] = v; }
+    else if (v == null) delete d[f]; else d[f] = v;
+  };
+  const getVal = (sid, f) => { const d = draft[sid]?.[entSem]; return f[0] === 'p' ? d?.pd?.[f] : d?.[f]; };
+  const tb = h('tbody', {});
+  ids.forEach(sid => {
+    const tot = h('td', { class: 'avg' });
+    const setTot = () => { tot.textContent = fmt(conv(sub, draft[sid], entSem).total); };
+    const tr = h('tr', { 'data-k': (sid + ' ' + students[sid].name).toLowerCase() }, h('td', {}, sid), h('th', { scope: 'row' }, students[sid].name));
+    fields.forEach(fd => {
+      const cur = getVal(sid, fd.f);
+      const inp = h('input', {
+        type: 'number', min: '0', max: String(fd.m), step: '0.1', inputmode: 'decimal', placeholder: '/' + fd.m,
+        'aria-label': `${students[sid].name} ${entSem}학기 ${fd.t}`, value: isNum(cur) ? cur : '',
+        onkeydown: e => {
+          if (e.key !== 'Enter') return; e.preventDefault();
+          const all = [...tb.querySelectorAll('tr:not([hidden]) input')], i = all.indexOf(inp);
+          const nx = e.shiftKey ? all[i - 1] : all[i + 1]; if (nx) { nx.focus(); nx.select(); }
+        },
+        oninput: () => {
+          const t = inp.value.trim(), n = Number(t);
+          if (t !== '' && (!isFinite(n) || n < 0 || n > fd.m)) { inp.classList.add('bad'); return; }
+          inp.classList.remove('bad');
+          setVal(sid, fd.f, t === '' ? null : n);
+          dirtyIds.add(sid); setTot(); upd();
+        }
+      });
+      tr.append(h('td', {}, inp));
+    });
+    setTot(); tr.append(tot); tb.append(tr);
+  });
+  const body = !fields.length ? h('div', { class: 'empty' }, '이 과목에는 입력할 평가 영역이 없습니다. 설정에서 반영비율을 확인하세요.')
+    : ids.length
+      ? h('div', { class: 'tw' }, h('table', { class: 'gt entry' },
+        h('thead', {}, h('tr', {}, h('th', {}, '학번'), h('th', { style: 'text-align:left' }, '이름'),
+          fields.map(fd => h('th', { class: fd.perf ? 'perf' : '' }, fd.t, h('span', { class: 'raw' }, fd.sub))), h('th', {}, '환산 합계'))), tb))
+      : h('div', { class: 'empty' }, `${gradeLabel(sub.grade)} 학생이 없습니다. 관리자가 학생을 먼저 추가해야 합니다.`);
+  const wrap = h('div', {},
+    h('div', { class: 'row', style: 'margin-bottom:14px;max-width:560px' },
+      sel(subs.map(s => [s.key, `${gradeLabel(s.grade)} · ${s.name}`]), entKey, async (v, el) => { if (!(await saveDraft())) { el.value = entKey; return; } entKey = v; render(); }, '과목'),
+      sel([['1', '1학기'], ['2', '2학기']], entSem, v => { entSem = v; render(); }, '학기')),
+    h('section', { class: 'card' },
+      h('div', { class: 'cardhead' }, h('h2', {}, `${gradeLabel(sub.grade)} ${sub.name} · ${entSem}학기`), h('div', { class: 'sp' }), search, status, saveBtn),
+      h('p', { class: 'fine', style: 'margin:0 0 10px' }, `반영비율: ${ratioText(sub)} (합계 ${ratioSum(sub)}%)`),
+      body,
+      h('p', { class: 'fine' }, '중간·기말고사는 100점 만점 원점수를, 수행평가는 세부영역별 만점 이내의 점수를 입력하세요. 환산 합계는 반영비율에 따라 자동 계산됩니다. 범위를 넘으면 빨간색으로 표시되고 저장되지 않습니다. Enter 키로 다음 칸으로 이동하며, 과목이나 탭을 바꾸면 자동 저장됩니다.')));
+  upd();
+  return wrap;
+}
+
+/* ----- 전체 현황 ----- */
+function viewOverview() {
+  const sel = (opts, cur, on, label) => h('label', { class: 'field' }, h('span', {}, label),
+    h('select', { onchange: e => on(e.target.value) }, opts.map(([k, n]) => h('option', { value: k, selected: String(k) === String(cur) }, n))));
+  const subs = gradeSubjects(ovGrade);
+  if (ovKey !== 'all' && !subs.find(s => s.key === ovKey)) ovKey = 'all';
+  const tools = h('div', { class: 'row', style: 'margin-bottom:14px;max-width:700px' },
+    sel([[1, '1학년'], [2, '2학년'], [3, '3학년']], ovGrade, v => { ovGrade = Number(v); ovKey = 'all'; render(); }, '학년'),
+    sel([['all', '전체 과목 (환산 합계)'], ...subs.map(s => [s.key, s.name])], ovKey, v => { ovKey = v; render(); }, '보기'),
+    sel([['1', '1학기'], ['2', '2학기']], ovSem, v => { ovSem = v; render(); }, '학기'));
+  const ids = sortedIds().filter(id => gradeOf(id) === ovGrade);
+  if (!ids.length) return h('div', {}, tools, h('div', { class: 'card empty' }, `${gradeLabel(ovGrade)} 학생이 없습니다.`));
+  let heads, cols, title, withAvg = false;
+  if (ovKey === 'all') {
+    title = '전체 과목 환산 합계'; withAvg = true;
+    heads = subs.map(s => s.name);
+    cols = id => subs.map(s => conv(s, sdoc(id, s.key), ovSem).total);
+  } else {
+    const sub = subs.find(s => s.key === ovKey);
+    title = sub.name;
+    const parts = [['mid', '중간'], ['fin', '기말'], ['perf', '수행']].filter(([c]) => ratio(sub, c) > 0);
+    heads = [...parts.map(([c, n]) => `${n} (${ratio(sub, c)})`), '합계 (100)'];
+    cols = id => { const c = conv(sub, sdoc(id, sub.key), ovSem); return [...parts.map(([k]) => c[k]), c.total]; };
+  }
+  const data = ids.map(id => cols(id));
+  const rows = ids.map((id, i) => h('tr', {},
+    h('th', { scope: 'row' }, students[id].name, h('small', { class: 'muted' }, ' ' + id)),
+    data[i].map(x => h('td', {}, fmt(x))),
+    withAvg ? h('td', { class: 'avg' }, fmt(mean(data[i]))) : null));
+  const colM = heads.map((_, j) => mean(data.map(r => r[j])));
+  const foot = h('tr', {}, h('th', { scope: 'row', style: 'text-align:left' }, '평균'), colM.map(x => h('td', {}, fmt(x))), withAvg ? h('td', { class: 'avg' }, fmt(mean(colM))) : null);
+  const copy = h('button', {
+    class: 'btn sm', onclick: async () => {
+      const lines = [['이름', '학번', ...heads, ...(withAvg ? ['평균'] : [])].join('\t')];
+      ids.forEach((id, i) => lines.push([students[id].name, id, ...data[i].map(x => x == null ? '' : fmt(x)), ...(withAvg ? [mean(data[i]) == null ? '' : fmt(mean(data[i]))] : [])].join('\t')));
+      try { await navigator.clipboard.writeText(lines.join('\n')); toast('표를 복사했습니다. 엑셀에 붙여넣을 수 있어요.'); } catch (e) { toast('복사하지 못했습니다.'); }
+    }
+  }, '표 복사');
+  return h('div', {}, tools, h('section', { class: 'card' },
+    h('div', { class: 'cardhead' }, h('h2', {}, `${gradeLabel(ovGrade)} ${ovSem}학기 · ${title}`), h('div', { class: 'sp' }), copy),
+    h('div', { class: 'tw' }, h('table', { class: 'gt' },
+      h('thead', {}, h('tr', {}, h('th', { style: 'text-align:left' }, '학생'), heads.map(x => h('th', {}, x)), withAvg ? h('th', {}, '평균') : null)),
+      h('tbody', {}, rows), h('tfoot', {}, foot))),
+    h('p', { class: 'fine' }, '모든 값은 반영비율로 환산된 점수입니다. 괄호 안은 만점(반영비율)입니다.')));
+}
+
+/* ----- 관리자: 학생 관리 ----- */
+const ID_RE = /^[A-Za-z0-9_-]{1,20}$/;
+const autoGrade = id => { const f = Number(String(id)[0]); return f >= 1 && f <= 3 ? f : null; };
+async function createStudent(id, name, grade) {
+  const salt = newSalt();
+  await db.doc('students/' + id).set({ name, grade, salt, hash: await sha(id, salt), createdAt: Date.now() });
+}
+function armed(btn, label, action) {
+  let t = null;
+  btn.addEventListener('click', () => {
+    if (t) { clearTimeout(t); t = null; action(); return; }
+    const old = btn.textContent; btn.textContent = label;
+    t = setTimeout(() => { t = null; btn.textContent = old; }, 3000);
+  });
+  return btn;
+}
+function viewStudents() {
+  const ids = sortedIds();
+  const nid = h('input', { maxlength: '20', placeholder: '예: 10101', 'aria-label': '학번' });
+  const nname = h('input', { maxlength: '20', placeholder: '이름', 'aria-label': '이름' });
+  const ngrade = h('select', { 'aria-label': '학년' }, h('option', { value: '' }, '자동 (학번 첫 자리)'), [1, 2, 3].map(g => h('option', { value: g }, g + '학년')));
+  const msg = h('div', { class: 'msg', role: 'alert' });
+  const add = h('button', {
+    class: 'btn primary', onclick: async () => {
+      const id = nid.value.trim(), name = nname.value.trim(); msg.textContent = '';
+      const grade = ngrade.value ? Number(ngrade.value) : autoGrade(id);
+      if (!ID_RE.test(id) || ['admin', 'teacher'].includes(id.toLowerCase())) { msg.textContent = '학번은 영문·숫자·-·_ 20자 이내로 입력하세요.'; return; }
+      if (!name) { msg.textContent = '이름을 입력하세요.'; return; }
+      if (!grade) { msg.textContent = '학년을 선택하세요(학번이 1~3으로 시작하면 자동).'; return; }
+      if (students[id]) { msg.textContent = '이미 등록된 학번입니다.'; return; }
+      try { await createStudent(id, name, grade); nid.value = ''; nname.value = ''; toast('학생을 추가했습니다. 처음 비밀번호는 학번입니다.'); nid.focus(); }
+      catch (e) { msg.textContent = '저장하지 못했습니다.'; }
+    }
+  }, '추가');
+  const bulk = h('textarea', { rows: '5', placeholder: '학번,이름[,학년] 형식으로 한 줄에 한 명씩 (학년을 생략하면 학번 첫 자리)\n10101,김민준\n20203,이서연,2', 'aria-label': '여러 명 한번에 추가' });
+  const bulkBtn = h('button', {
+    class: 'btn', onclick: async () => {
+      const lines = bulk.value.split('\n').map(l => l.trim()).filter(Boolean);
+      let ok = 0, skip = 0; bulkBtn.disabled = true;
+      for (const l of lines) {
+        const p = l.split(/[,\t]/).map(x => x.trim()); const sid = p[0] || '', name = p[1] || '';
+        const grade = Number(p[2]) >= 1 && Number(p[2]) <= 3 ? Number(p[2]) : autoGrade(sid);
+        if (!ID_RE.test(sid) || ['admin', 'teacher'].includes(sid.toLowerCase()) || !name || !grade || students[sid]) { skip++; continue; }
+        try { await createStudent(sid, name, grade); students[sid] = { name, grade }; ok++; await sleep(120); } catch (e) { skip++; }
+      }
+      bulk.value = ''; bulkBtn.disabled = false; toast(`${ok}명 추가, ${skip}줄 건너뜀`);
+    }
+  }, '일괄 추가');
+  const rows = ids.map(id => {
+    const gsel = h('select', { 'aria-label': students[id].name + ' 학년', onchange: async () => {
+      try { await db.doc('students/' + id).update({ grade: Number(gsel.value) }); toast('학년을 바꿨습니다.'); } catch (e) { toast('저장하지 못했습니다.'); }
+    } }, [1, 2, 3].map(g => h('option', { value: g, selected: g === gradeOf(id) }, g + '학년')));
+    const reset = armed(h('button', { class: 'btn sm' }, '비밀번호 초기화'), '한 번 더 누르면 초기화', async () => {
+      try { const salt = newSalt(); await db.doc('students/' + id).update({ salt, hash: await sha(id, salt) }); toast(students[id].name + ' 비밀번호를 학번으로 초기화했습니다.'); }
+      catch (e) { toast('초기화하지 못했습니다.'); }
+    });
+    const del = armed(h('button', { class: 'btn sm danger' }, '삭제'), '성적도 함께 삭제됩니다. 한 번 더', async () => {
+      try {
+        await db.doc('students/' + id).delete();
+        for (const k of Object.keys(scores).filter(k => k.startsWith(id + '__'))) { await db.doc('scores/' + k).delete(); await sleep(60); }
+        toast('삭제했습니다.');
+      } catch (e) { toast('삭제하지 못했습니다.'); }
+    });
+    return h('tr', {}, h('td', {}, id), h('td', {}, students[id].name), h('td', {}, gsel), h('td', { class: 'act' }, reset, ' ', del));
+  });
+  return h('div', {},
+    h('section', { class: 'card' }, h('h2', {}, '학생 추가'),
+      h('div', { class: 'row' }, h('label', { class: 'field' }, h('span', {}, '학번'), nid), h('label', { class: 'field' }, h('span', {}, '이름'), nname), h('label', { class: 'field' }, h('span', {}, '학년'), ngrade), add), msg,
+      h('div', { class: 'field', style: 'margin-top:8px' }, h('span', {}, '여러 명 한번에 추가'), bulk), bulkBtn,
+      h('p', { class: 'fine' }, '처음 비밀번호는 학번과 같습니다. 학생은 비밀번호를 직접 바꿀 수 없으므로 필요하면 아래에서 초기화해 주세요. 학생에게는 자기 학년의 과목만 표시됩니다.')),
+    h('section', { class: 'card' }, h('h2', {}, `등록된 학생 (${ids.length}명)`),
+      ids.length ? h('div', { class: 'tw' }, h('table', { class: 'list' }, h('thead', {}, h('tr', {}, h('th', {}, '학번'), h('th', {}, '이름'), h('th', {}, '학년'), h('th', {}, ''))), h('tbody', {}, rows)))
+        : h('div', { class: 'empty' }, '아직 학생이 없습니다.')));
+}
+
+/* ----- 관리자: 과목·교사 설정 ----- */
+async function saveSubjects(list) {
+  try { await db.doc('config/main').set({ subjects: list }); return true; }
+  catch (e) { toast('저장하지 못했습니다.'); return false; }
+}
+const itemsToText = s => (Array.isArray(s.items) ? s.items : []).map(i => `${i.n}, ${i.m}`).join('\n');
+function parseItems(t) {
+  const out = [];
+  for (const l of t.split('\n').map(x => x.trim()).filter(Boolean)) {
+    const i = l.lastIndexOf(','); if (i < 1) return null;
+    const n = l.slice(0, i).trim(), m = Number(l.slice(i + 1));
+    if (!n || !isFinite(m) || m <= 0) return null;
+    out.push({ n, m });
+  }
+  return out;
+}
+function subjectEditor(s, all) {
+  const ins = {};
+  const sumEl = h('span', { class: 'sumtag' });
+  const saveB = h('button', { class: 'btn sm primary', disabled: true }, '저장');
+  const nameI = h('input', { value: s.name, maxlength: '20', 'aria-label': '과목 이름', class: 'nm' });
+  const itemsT = h('textarea', { rows: String(Math.max(3, (s.items || []).length + 1)), 'aria-label': s.name + ' 수행평가 세부영역', placeholder: '세부영역명, 영역만점 (한 줄에 하나)' }, itemsToText(s));
+  const itemMsg = h('div', { class: 'fine' });
+  const orig = JSON.stringify([s.name, ratio(s, 'mid'), ratio(s, 'fin'), ratio(s, 'perf'), itemsToText(s)]);
+  const calc = () => {
+    const v = ['mid', 'fin', 'perf'].map(c => Number(ins[c].value));
+    const sum = v.reduce((p, c) => p + c, 0);
+    const items = parseItems(itemsT.value);
+    const okv = v.every(x => isFinite(x) && x >= 0) && Math.abs(sum - 100) < 1e-9 && nameI.value.trim() && items;
+    sumEl.textContent = '반영 합계 ' + (Math.round(sum * 10) / 10) + '%'; sumEl.className = 'sumtag ' + (okv ? 'ok' : 'no');
+    itemMsg.textContent = items ? (items.length ? `영역만점 합계 ${items.reduce((p, i) => p + i.m, 0)}점 → 수행 반영 ${v[2]}%로 환산` : '세부영역이 없으면 수행평가를 100점 만점 한 칸으로 입력합니다.') : '형식 오류: “영역명, 만점” 형태로 한 줄에 하나씩 입력하세요.';
+    const cur = JSON.stringify([nameI.value.trim(), v[0], v[1], v[2], itemsT.value.trim().split('\n').map(x => x.trim()).filter(Boolean).join('\n')]);
+    saveB.disabled = !(okv && cur !== orig);
+  };
+  const nums = [['mid', '중간 %'], ['fin', '기말 %'], ['perf', '수행 %']].map(([c, n]) => {
+    ins[c] = h('input', { type: 'number', min: '0', max: '100', step: '1', value: ratio(s, c), 'aria-label': s.name + ' ' + n, oninput: calc, class: 'num' });
+    return h('label', { class: 'mini' }, h('span', {}, n), ins[c]);
+  });
+  nameI.addEventListener('input', calc); itemsT.addEventListener('input', calc);
+  saveB.addEventListener('click', async () => {
+    const items = parseItems(itemsT.value);
+    const list = all.map(x => x.key !== s.key ? x : { key: x.key, grade: x.grade, name: nameI.value.trim(), r: { mid: Number(ins.mid.value), fin: Number(ins.fin.value), perf: Number(ins.perf.value) }, items });
+    if (await saveSubjects(list)) toast('저장했습니다.');
+  });
+  const del = armed(h('button', { class: 'btn sm danger' }, '삭제'), '한 번 더', () => saveSubjects(all.filter(x => x.key !== s.key)));
+  calc();
+  return h('div', { class: 'subrow' },
+    h('div', { class: 'subtop' }, nameI, nums, sumEl, h('span', { class: 'sp' }), saveB, del),
+    h('details', {}, h('summary', {}, `수행평가 세부영역 (${(s.items || []).length}개)`), itemsT, itemMsg));
+}
+function viewSetup() {
+  const subs = subjList();
+  const grades = [1, 2, 3].map(g => h('section', { class: 'card' }, h('h2', {}, `${gradeLabel(g)} 과목과 반영비율`),
+    gradeSubjects(g).length ? gradeSubjects(g).map(s => subjectEditor(s, subs)) : h('div', { class: 'empty' }, '과목이 없습니다.')));
+  const nn = h('input', { maxlength: '20', placeholder: '예: 음악', 'aria-label': '새 과목 이름' });
+  const ng = h('select', { 'aria-label': '학년' }, [1, 2, 3].map(g => h('option', { value: g }, g + '학년')));
+  const addSub = h('button', {
+    class: 'btn primary', onclick: async () => {
+      const n = nn.value.trim(); if (!n) return;
+      const g = Number(ng.value);
+      if (subs.some(s => s.name === n && s.grade === g)) { toast('이미 있는 과목입니다.'); return; }
+      nn.value = ''; await saveSubjects([...subs, { key: 's' + Date.now().toString(36), grade: g, name: n, r: { mid: 30, fin: 30, perf: 40 }, items: [] }]);
+    }
+  }, '추가');
+
+  const subChecks = (picked, onChange) => h('div', {}, [1, 2, 3].map(g => h('div', { class: 'cgrp' }, h('b', {}, g + '학년'),
+    h('div', { class: 'checks' }, gradeSubjects(g).map(s => {
+      const cb = h('input', { type: 'checkbox', checked: picked.includes(s.key), onchange: () => onChange(s.key, cb.checked) });
+      return h('label', {}, cb, ' ' + s.name);
+    })))));
+  const tRows = sortedTeachers().map(tid => {
+    const t = teachers[tid];
+    const names = subs.filter(s => (t.subjects || []).includes(s.key)).map(s => s.name).join(', ') || '없음';
+    const checks = subChecks(t.subjects || [], async (k, on) => {
+      const cur = new Set(teachers[tid].subjects || []); on ? cur.add(k) : cur.delete(k);
+      try { await db.doc('teachers/' + tid).update({ subjects: [...cur] }); } catch (e) { toast('저장하지 못했습니다.'); }
+    });
+    const reset = armed(h('button', { class: 'btn sm' }, '비밀번호 초기화'), '한 번 더', async () => {
+      try { const salt = newSalt(); await db.doc('teachers/' + tid).update({ salt, hash: await sha(INIT_PW, salt) }); toast(`${t.name} 선생님 비밀번호를 ${INIT_PW}로 초기화했습니다.`); }
+      catch (e) { toast('초기화하지 못했습니다.'); }
+    });
+    const del = armed(h('button', { class: 'btn sm danger' }, '삭제'), '한 번 더', async () => {
+      try { await db.doc('teachers/' + tid).delete(); toast('삭제했습니다.'); } catch (e) { toast('삭제하지 못했습니다.'); }
+    });
+    return h('div', { class: 'subrow' },
+      h('div', { class: 'subtop' }, h('b', {}, t.name), h('span', { class: 'muted' }, names), h('span', { class: 'sp' }), reset, del),
+      h('details', {}, h('summary', {}, '담당 과목 변경'), checks));
+  });
+  const tn = h('input', { maxlength: '20', placeholder: '교사 이름', 'aria-label': '교사 이름' });
+  const newPick = new Set();
+  const newChecks = subChecks([], (k, on) => { on ? newPick.add(k) : newPick.delete(k); });
+  const tmsg = h('div', { class: 'msg', role: 'alert' });
+  const addT = h('button', {
+    class: 'btn primary', onclick: async () => {
+      const name = tn.value.trim(); tmsg.textContent = '';
+      if (!name) { tmsg.textContent = '이름을 입력하세요.'; return; }
+      if (Object.values(teachers).some(t => t.name === name) || students[name] || ['admin', 'teacher'].includes(name.toLowerCase())) { tmsg.textContent = '사용할 수 없는 이름입니다(이미 있음).'; return; }
+      try {
+        const salt = newSalt(), tid = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        await db.doc('teachers/' + tid).set({ name, subjects: [...newPick], salt, hash: await sha(INIT_PW, salt) });
+        toast(`추가했습니다. 처음 비밀번호는 ${INIT_PW}입니다.`);
+      } catch (e) { tmsg.textContent = '저장하지 못했습니다.'; }
+    }
+  }, '교사 추가');
+  return h('div', {},
+    h('section', { class: 'card' }, h('h2', {}, `담당 교사 (${tRows.length}명)`),
+      tRows,
+      h('div', { style: 'margin-top:16px;border-top:1px dashed var(--line);padding-top:14px' },
+        h('div', { class: 'row', style: 'max-width:520px' }, h('label', { class: 'field' }, h('span', {}, '새 교사'), tn)),
+        h('details', { style: 'margin:10px 0' }, h('summary', {}, '담당 과목 선택'), newChecks), tmsg, addT),
+      h('p', { class: 'fine' }, `교사는 이름으로 로그인하며 처음 비밀번호는 ${INIT_PW}입니다. 교사가 점수를 저장하려면 Claude 공유 메뉴에서 이 페이지에 “참여자(Contributor)” 이상으로 초대되어 있어야 합니다. 담당 교사가 없는 과목은 관리자가 입력합니다.`)),
+    grades,
+    h('section', { class: 'card' }, h('h2', {}, '과목 추가'),
+      h('div', { class: 'row', style: 'max-width:520px' }, h('label', { class: 'field' }, h('span', {}, '학년'), ng), h('label', { class: 'field' }, h('span', {}, '과목 이름'), nn), addSub),
+      h('p', { class: 'fine' }, '새 과목은 중간 30%·기말 30%·수행 40%로 시작합니다. 위 목록에서 바로 고칠 수 있으며, 반영비율 합계는 반드시 100%여야 저장됩니다. 과목을 삭제해도 입력된 점수는 남아 있습니다.')));
+}
+
+/* ----- 교사: 내 계정 ----- */
+function viewAccount() {
+  const t = teachers[session.id];
+  const pw = h('input', { type: 'password', minlength: '4', 'aria-label': '새 비밀번호' });
+  const pw2 = h('input', { type: 'password', minlength: '4', 'aria-label': '새 비밀번호 확인' });
+  const msg = h('div', { class: 'msg', role: 'alert' });
+  const mine = subjList().filter(s => (t.subjects || []).includes(s.key)).map(s => `${s.grade}학년 ${s.name}`).join(', ') || '없음';
+  return h('section', { class: 'card', style: 'max-width:420px' }, h('h2', {}, t.name + ' 선생님'),
+    h('p', { class: 'muted' }, '담당 과목: ' + mine),
+    h('label', { class: 'field' }, h('span', {}, '새 비밀번호 (4자 이상)'), pw),
+    h('label', { class: 'field' }, h('span', {}, '새 비밀번호 확인'), pw2), msg,
+    h('button', {
+      class: 'btn primary', onclick: async () => {
+        msg.textContent = '';
+        if (pw.value.length < 4) { msg.textContent = '4자 이상 입력하세요.'; return; }
+        if (pw.value !== pw2.value) { msg.textContent = '두 비밀번호가 다릅니다.'; return; }
+        try { const salt = newSalt(); await db.doc('teachers/' + session.id).update({ salt, hash: await sha(pw.value, salt) }); pw.value = ''; pw2.value = ''; toast('비밀번호를 바꿨습니다.'); }
+        catch (e) { msg.textContent = '저장하지 못했습니다.'; }
+      }
+    }, '비밀번호 변경'));
+}
+
+init();
+</script>
+</body>
+</html>
