@@ -233,7 +233,7 @@ table.gt{width:100%;border-collapse:collapse;min-width:520px}
         <div class="opts"><label><input type="checkbox" id="remember"> 아이디 저장</label></div>
         <div class="msg" id="lmsg" role="alert"></div>
         <button class="btn primary go" id="lbtn" type="submit">로그인</button>
-        <div class="hint" style="margin-top:14px">이 파일은 데이터를 <b>이 컴퓨터의 이 브라우저</b>에만 저장합니다. 다른 기기에서는 같은 계정·점수가 보이지 않습니다.</div>
+        <div class="hint" id="storeNote" style="margin-top:14px">이 파일은 데이터를 <b>이 컴퓨터의 이 브라우저</b>에만 저장합니다. 다른 기기에서는 같은 계정·점수가 보이지 않습니다.</div>
         <p class="switch">계정이 없나요? <button type="button" class="link" id="toSignup">회원가입</button></p>
       </form>
 
@@ -288,8 +288,17 @@ table.gt{width:100%;border-collapse:collapse;min-width:520px}
  * ============================================================ */
 const CONFIG = {
   ADMIN_CODE: 'ADMIN2026',     // 관리자로 가입할 때 입력하는 코드
-  TEACHER_CODE: 'TEACH2026'    // 교사로 가입할 때 입력하는 코드
+  TEACHER_CODE: 'TEACH2026',   // 교사로 가입할 때 입력하는 코드
+
+  /* 여러 기기에서 같은 데이터를 쓰려면 아래 3칸을 채우세요(비워 두면 이 브라우저에만 저장).
+   *  GITHUB_REPO  : '아이디/저장소이름'  (반드시 private 저장소, 예: 'hong/grade-data')
+   *  GITHUB_TOKEN : 그 저장소 하나에만 Contents 읽기/쓰기 권한을 준 fine-grained 토큰 */
+  GITHUB_REPO: '',
+  GITHUB_TOKEN: '',
+  GITHUB_PATH: 'grade-data.json',   // 저장소 안에 만들어질 데이터 파일
+  GITHUB_BRANCH: 'main'
 };
+const SYNC = !!(CONFIG.GITHUB_REPO && CONFIG.GITHUB_TOKEN);
 
 /* ============================================================
  *  브라우저 안에서 동작하는 저장소 (서버 대신 localStorage 사용)
@@ -344,9 +353,7 @@ async function checkPw(user, pw) {
 function randomTemp() { const A = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789'; return [...crypto.getRandomValues(new Uint8Array(8))].map(x => A[x % A.length]).join(''); }
 
 /* ----- 저장 / 불러오기 ----- */
-function loadDb() {
-  let d = null;
-  try { const t = localStorage.getItem(LS_KEY); if (t) d = JSON.parse(t); } catch (e) { storageOk = false; d = memDb; }
+function normalize(d) {
   if (!d || typeof d !== 'object') d = {};
   d.users = d.users || {}; d.scores = d.scores || {}; d.settings = d.settings || {};
   if (!Array.isArray(d.subjects)) d.subjects = JSON.parse(JSON.stringify(SEED_SUBJECTS));
@@ -357,7 +364,52 @@ function loadDb() {
   if (typeof s.openStudentSignup !== 'boolean') s.openStudentSignup = false;
   return d;
 }
-function persist() { memDb = db; try { localStorage.setItem(LS_KEY, JSON.stringify(db)); } catch (e) { storageOk = false; } }
+function loadDb() {
+  let d = null;
+  try { const t = localStorage.getItem(LS_KEY); if (t) d = JSON.parse(t); } catch (e) { storageOk = false; d = memDb; }
+  return normalize(d);
+}
+
+/* ----- GitHub 저장소 동기화 (CONFIG에 저장소·토큰을 넣었을 때) ----- */
+let ghSha = null, dirty = false;
+function b64enc(str) { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+function b64dec(t) { const s = atob(t.replace(/\s/g, '')); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new TextDecoder().decode(u); }
+async function gh(method, path, body) {
+  let r;
+  try {
+    r = await fetch('https://api.github.com/repos/' + CONFIG.GITHUB_REPO + path, {
+      method, cache: 'no-store',
+      headers: Object.assign({ Authorization: 'Bearer ' + CONFIG.GITHUB_TOKEN, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, body ? { 'Content-Type': 'application/json' } : {}),
+      body: body ? JSON.stringify(body) : undefined
+    });
+  } catch (e) { throw new HttpError(503, '깃허브에 연결할 수 없습니다. 인터넷 연결을 확인하세요.'); }
+  return r;
+}
+function ghError(r) {
+  if (r.status === 401) return new HttpError(503, '깃허브 토큰이 올바르지 않거나 만료되었습니다. 파일 맨 위 CONFIG를 확인하세요.');
+  if (r.status === 403) return new HttpError(503, '깃허브 접근이 거부되었습니다(토큰 권한 또는 요청 한도). 토큰에 Contents 읽기/쓰기 권한이 있는지 확인하세요.');
+  if (r.status === 404) return new HttpError(503, '깃허브 저장소 또는 브랜치를 찾을 수 없습니다. CONFIG의 GITHUB_REPO·GITHUB_BRANCH와 토큰 권한을 확인하세요.');
+  return new HttpError(503, '깃허브 저장 중 오류가 발생했습니다(' + r.status + ').');
+}
+async function remoteLoad() {
+  const r = await gh('GET', '/contents/' + encodeURI(CONFIG.GITHUB_PATH) + '?ref=' + encodeURIComponent(CONFIG.GITHUB_BRANCH));
+  if (r.status === 404) { ghSha = null; return null; }          // 아직 데이터 파일이 없음 → 첫 저장 때 만들어집니다
+  if (!r.ok) throw ghError(r);
+  const j = await r.json(); ghSha = j.sha;
+  let text;
+  if (j.content) text = b64dec(j.content);
+  else { const br = await gh('GET', '/git/blobs/' + j.sha); if (!br.ok) throw ghError(br); text = b64dec((await br.json()).content); }
+  return JSON.parse(text);
+}
+async function remoteSave() {
+  const r = await gh('PUT', '/contents/' + encodeURI(CONFIG.GITHUB_PATH), Object.assign(
+    { message: 'grade data ' + new Date().toISOString(), content: b64enc(JSON.stringify(db)), branch: CONFIG.GITHUB_BRANCH },
+    ghSha ? { sha: ghSha } : {}));
+  if (r.status === 409 || r.status === 422) return false;       // 그 사이 다른 사람이 저장함 → 다시 불러와 재시도
+  if (!r.ok) throw ghError(r);
+  ghSha = (await r.json()).content.sha; return true;
+}
+function persist() { memDb = db; if (SYNC) { dirty = true; return; } try { localStorage.setItem(LS_KEY, JSON.stringify(db)); } catch (e) { storageOk = false; } }
 
 /* ----- 도구 ----- */
 const ID_RE = /^[A-Za-z0-9_-]{1,20}$/, STAFF_RE = /^[A-Za-z0-9_.-]{3,20}$/;
@@ -439,9 +491,16 @@ function noteFail(key) { const f = fails.get(key) || { n: 0, until: 0 }; f.n++; 
 
 /* ----- API (서버 대신 브라우저에서 같은 규칙으로 처리) ----- */
 async function api(method, url, body) {
-  db = loadDb();
-  try { return await route(method, new URL(url, 'http://local'), body || {}); }
-  catch (e) { if (e instanceof HttpError) { const err = new Error(e.message); err.status = e.status; throw err; } throw e; }
+  for (let attempt = 0; attempt < 4; attempt++) {
+    dirty = false;
+    db = SYNC ? normalize(await remoteLoad()) : loadDb();
+    let result;
+    try { result = await route(method, new URL(url, 'http://local'), body || {}); }
+    catch (e) { if (e instanceof HttpError) { const err = new Error(e.message); err.status = e.status; throw err; } throw e; }
+    if (SYNC && dirty && !(await remoteSave())) continue;
+    return result;
+  }
+  const err = new Error('동시에 저장하는 사람이 많아 저장하지 못했습니다. 다시 시도하세요.'); err.status = 409; throw err;
 }
 async function route(method, u, body) {
   const p = u.pathname;
@@ -1227,8 +1286,13 @@ function viewAccount() {
     } catch (e) { toast(e.message); }
   } }, '백업 파일 내려받기');
   return h('div', {}, base, h('section', { class: 'card', style: 'max-width:620px' }, h('h2', {}, '데이터 백업·복원'),
-    h('p', { class: 'muted', style: 'margin-top:0' }, '이 HTML 파일은 서버 없이 동작하므로 모든 데이터(학생·점수·계정)가 이 컴퓨터의 이 브라우저 안에만 저장됩니다. 브라우저 데이터를 지우거나 다른 컴퓨터로 옮길 때를 대비해 정기적으로 백업하세요.'),
+    h('p', { class: 'muted', style: 'margin-top:0' }, SYNC ? '데이터는 깃허브 저장소의 ' + CONFIG.GITHUB_PATH + ' 파일에 저장됩니다. 그래도 가끔 백업 파일을 받아 두면 안전합니다.' : '이 HTML 파일은 서버 없이 동작하므로 모든 데이터(학생·점수·계정)가 이 컴퓨터의 이 브라우저 안에만 저장됩니다. 브라우저 데이터를 지우거나 다른 컴퓨터로 옮길 때를 대비해 정기적으로 백업하세요.'),
     h('div', { class: 'row' }, dl, h('button', { class: 'btn', onclick: () => file.click() }, '백업 불러오기'), file)));
+}
+
+if (SYNC) {
+  const n = document.getElementById('storeNote');
+  if (n) n.innerHTML = '데이터는 <b>깃허브 저장소</b>에 저장되어 어느 기기에서든 같은 계정·점수가 보입니다.';
 }
 
 </script>
