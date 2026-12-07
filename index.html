@@ -303,7 +303,7 @@ body{background:radial-gradient(1200px 500px at 85% -10%,color-mix(in srgb,var(-
   <section class="hero">
     <div>
       <span class="kicker">2026학년도 2학기 · 성적 관리</span>
-      <h2>내 성적을<br>한눈에, 입력은 간편하게</h2>
+      <h2>내 성적을<br>직접 입력하고 한눈에</h2>
       <p>중간·기말고사와 수행평가를 과목별로 입력하고, 반영비율에 맞춰 자동으로 환산해 보여 줍니다.</p>
     </div>
     <svg viewBox="0 0 360 150" fill="none" role="img" aria-label="성적 막대 그래프 일러스트">
@@ -317,8 +317,9 @@ body{background:radial-gradient(1200px 500px at 85% -10%,color-mix(in srgb,var(-
       <circle cx="288" cy="4" r="5" fill="#ffd9a8"/>
     </svg>
     <ul>
-      <li><i>🎓</i><span><b>학생</b> · 학기별 점수와 환산 합계 확인</span></li>
-      <li><i>✏️</i><span><b>선생님</b> · 입력 코드로 잠금을 풀고 점수 입력·관리</span></li>
+      <li><i>🎓</i><span><b>학기별 확인</b> · 1·2학기 과목별 점수와 환산 합계</span></li>
+      <li><i>✏️</i><span><b>직접 입력</b> · 중간·기말·수행평가 점수를 내가 입력</span></li>
+      <li><i>📊</i><span><b>자동 환산</b> · 반영비율대로 합계 계산</span></li>
     </ul>
   </section>
 
@@ -342,7 +343,7 @@ body{background:radial-gradient(1200px 500px at 85% -10%,color-mix(in srgb,var(-
         <label class="ifield" style="margin-top:22px"><span>아이디 (학번)</span>
           <div class="ibox">
             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
-            <input id="lid" maxlength="20" required placeholder="학번 또는 교사 아이디" autocomplete="username" spellcheck="false">
+            <input id="lid" maxlength="20" required placeholder="학번" autocomplete="username" spellcheck="false">
           </div>
         </label>
         <label class="ifield"><span>비밀번호</span>
@@ -364,11 +365,12 @@ body{background:radial-gradient(1200px 500px at 85% -10%,color-mix(in srgb,var(-
       <form id="signupForm" autocomplete="off" hidden>
         <h1>회원가입</h1>
         <p class="sub" id="suSub">가입 유형을 선택하세요.</p>
-        <div class="seg" role="radiogroup" aria-label="가입 유형">
+        <div class="seg" role="radiogroup" aria-label="가입 유형" style="display:none">
           <button type="button" role="radio" aria-checked="true" data-role="student"><span>🎓</span><small>학생</small></button>
-          <button type="button" role="radio" aria-checked="false" data-role="admin"><span>✏️</span><small>교사</small></button>
+          <button type="button" role="radio" aria-checked="false" data-role="teacher"><span>✏️</span><small>교사</small></button>
+          <button type="button" role="radio" aria-checked="false" data-role="admin"><span>⚙️</span><small>관리자</small></button>
         </div>
-        <div class="banner" id="noAdmin" hidden>아직 교사 계정이 없습니다. <b>교사</b>를 선택하고 <b>입력 코드</b>(HTML 파일 맨 위 ADMIN_CODE, 기본 ADMIN2026)를 입력해 가입하세요.</div>
+        <div class="banner" id="noAdmin" hidden>아직 관리자가 없습니다. <b>관리자</b>를 선택하고, <b>관리자 코드</b>를 입력하세요. (코드는 HTML 파일 맨 위 CONFIG의 ADMIN_CODE 값, 기본 ADMIN2026)</div>
         <label class="ifield"><span id="suIdLabel">학번</span>
           <div class="ibox"><input id="suId" maxlength="20" required style="padding-left:12px" spellcheck="false" placeholder="예: 20101"></div>
         </label>
@@ -385,7 +387,7 @@ body{background:radial-gradient(1200px 500px at 85% -10%,color-mix(in srgb,var(-
         <label class="ifield"><span>비밀번호 확인</span>
           <div class="ibox"><input id="suPw2" type="password" minlength="6" required style="padding-left:12px" autocomplete="new-password"></div>
         </label>
-        <label class="ifield" id="suCodeBox" hidden><span id="suCodeLabel">교사 코드</span>
+        <label class="ifield" id="suCodeBox" hidden style="display:none"><span id="suCodeLabel">교사 코드</span>
           <div class="ibox"><input id="suCode" maxlength="20" style="padding-left:12px;text-transform:uppercase;letter-spacing:.08em" autocomplete="off" spellcheck="false"></div>
         </label>
         <div class="msg" id="smsg" role="alert"></div>
@@ -484,10 +486,8 @@ function normalize(d) {
   d.users = d.users || {}; d.scores = d.scores || {}; d.settings = d.settings || {};
   if (!Array.isArray(d.subjects)) d.subjects = JSON.parse(JSON.stringify(SEED_SUBJECTS));
   const s = d.settings;
-  if (!Object.values(d.users).some(u => u.role === 'admin')) s.adminCode = CONFIG.ADMIN_CODE;   // 관리자가 생기기 전에는 파일의 코드를 따릅니다
-  if (!s.adminCode) s.adminCode = CONFIG.ADMIN_CODE;
-  if (!s.teacherCode) s.teacherCode = CONFIG.TEACHER_CODE;
-  if (typeof s.openStudentSignup !== 'boolean') s.openStudentSignup = false;
+  s.adminCode = CONFIG.ADMIN_CODE; s.teacherCode = CONFIG.TEACHER_CODE;   // 입력 코드는 항상 이 파일의 CONFIG 값
+  s.openStudentSignup = true;   // 명단 없이 누구나 학번·이름으로 가입
   return d;
 }
 function loadDb() {
@@ -541,7 +541,8 @@ function persist() { memDb = db; if (SYNC) { dirty = true; return; } try { local
 const ID_RE = /^[A-Za-z0-9_-]{1,20}$/, STAFF_RE = /^[A-Za-z0-9_.-]{3,20}$/;
 const gradeOfUser = u => (u.grade >= 1 && u.grade <= 3) ? u.grade : autoGrade(u.username);
 const isStaff = u => u.role === 'teacher' || u.role === 'admin';
-const hasAdmin = () => Object.values(db.users).some(u => u.role === 'admin');
+const hasAdmin = () => true;
+const EDITOR = { id: '_editor', username: 'editor', name: '입력자', role: 'admin', subjects: [] };   // 계정 없이 입력 코드로만 들어오는 선생님
 const findByUsername = name => { const l = String(name).toLowerCase(); return Object.values(db.users).find(u => u.username.toLowerCase() === l) || null; };
 const subjectByKey = k => db.subjects.find(s => s.key === k);
 const sRatio = (s, c) => Number(s.r && s.r[c]) || 0;
@@ -603,13 +604,13 @@ const publicUser = u => ({ id: u.id, username: u.username, name: u.name, role: u
 /* ----- 세션 ----- */
 function setSession(uid) {
   memSession = uid ? { uid, exp: Date.now() + SESSION_MS } : null;
-  try { if (uid) sessionStorage.setItem(SS_KEY, JSON.stringify(memSession)); else sessionStorage.removeItem(SS_KEY); } catch (e) { }
+  try { if (uid && uid !== '_editor') sessionStorage.setItem(SS_KEY, JSON.stringify(memSession)); else sessionStorage.removeItem(SS_KEY); } catch (e) { }   // 입력 모드는 메모리에만 두어 새로고침하면 다시 코드를 묻습니다
 }
 function currentUser() {
   let s = memSession;
   try { const t = sessionStorage.getItem(SS_KEY); if (t) s = JSON.parse(t); } catch (e) { }
   if (!s || s.exp < Date.now()) return null;
-  return db.users[s.uid] || null;
+  return s.uid === '_editor' ? EDITOR : (db.users[s.uid] || null);
 }
 const fails = new Map();
 function throttle(key) { const f = fails.get(key); if (f && f.until > Date.now()) throw bad('시도가 너무 많습니다. 잠시 후 다시 시도하세요.', 429); }
@@ -635,7 +636,7 @@ async function route(method, u, body) {
   if (method === 'POST' && p === '/api/signup') {
     throttle('signup');
     const role = body.role, username = String(body.username || '').trim(), name = String(body.name || '').trim();
-    if (!['student', 'admin'].includes(role)) throw bad('가입 유형이 올바르지 않습니다.');
+    if (!['student'].includes(role)) throw bad('가입 유형이 올바르지 않습니다.');
     if (!name || name.length > 30) throw bad('이름을 입력하세요.');
     checkNewPassword(body.password, username);
     let user;
@@ -644,7 +645,7 @@ async function route(method, u, body) {
       const ex = findByUsername(username);
       if (ex) {
         if (ex.role !== 'student') throw bad('사용할 수 없는 학번입니다.');
-        if (ex.hash) throw bad('이미 가입된 학번입니다. 비밀번호를 잊었다면 관리자에게 문의하세요.', 409);
+        if (ex.hash) throw bad('이미 가입된 학번입니다. 로그인하거나 다른 학번을 사용하세요.', 409);
         if (ex.name !== name) { noteFail('signup'); throw bad('학생 명단의 이름과 일치하지 않습니다.', 403); }
         Object.assign(ex, await hashPw(body.password), { registeredAt: Date.now() });
         user = ex;
@@ -719,25 +720,24 @@ async function route(method, u, body) {
     return { scores: out };
   }
   if (method === 'GET' && p === '/api/scores') {
-    needStaff();
     const subject = u.searchParams.get('subject'), grade = Number(u.searchParams.get('grade'));
     let keys;
     if (subject) { if (!subjectByKey(subject)) throw bad('없는 과목입니다.', 404); keys = new Set([subject]); }
     else if ([1, 2, 3].includes(grade)) keys = new Set(db.subjects.filter(s => s.grade === grade).map(s => s.key));
     else throw bad('과목 또는 학년을 지정하세요.');
     const out = {};
-    for (const [id, d] of Object.entries(db.scores)) { if (keys.has(id.split('__')[1])) out[id] = d.v; }
+    for (const [id, d] of Object.entries(db.scores)) { if (keys.has(id.split('__')[1]) && (staff || id.split('__')[0] === me.id)) out[id] = d.v; }
     return { scores: out };
   }
   if (method === 'PUT' && p === '/api/scores') {
-    needStaff();
     const sub = subjectByKey(String(body.subject || ''));
     if (!sub) throw bad('없는 과목입니다.', 404);
-    if (!admin && !(me.subjects || []).includes(sub.key)) throw bad('담당 과목이 아닙니다.', 403);
+    if (staff && !admin && !(me.subjects || []).includes(sub.key)) throw bad('담당 과목이 아닙니다.', 403);
     const entries = body.entries && typeof body.entries === 'object' ? Object.entries(body.entries) : [];
     if (!entries.length || entries.length > 1000) throw bad('저장할 항목이 없거나 너무 많습니다.');
     const clean = [];
     for (const [sid, v] of entries) {
+      if (!staff && String(sid).toLowerCase() !== me.id) throw bad('본인 점수만 입력할 수 있습니다.', 403);
       const st = db.users[String(sid).toLowerCase()];
       if (!st || st.role !== 'student' || gradeOfUser(st) !== sub.grade) throw bad(`학번 ${sid}: 이 과목 학년의 학생이 아닙니다.`);
       clean.push([st.id, sanitizeScore(sub, v)]);
@@ -800,7 +800,6 @@ async function route(method, u, body) {
     if (method === 'POST' && p === '/api/admin/import') {
       const d = body.data;
       if (!d || typeof d !== 'object' || typeof d.users !== 'object' || typeof d.scores !== 'object' || !Array.isArray(d.subjects)) throw bad('백업 파일 형식이 올바르지 않습니다.');
-      if (!Object.values(d.users).some(x => x && x.role === 'admin')) throw bad('교사 계정이 없는 백업 파일입니다.');
       d.subjects = validateSubjects(d.subjects); db = d; persist(); setSession(null);
       return { ok: true };
     }
@@ -910,15 +909,13 @@ function applySuRole(r) {
   suRole = r;
   document.querySelectorAll('#signupForm .seg button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.role === r)));
   const st = r === 'student';
-  $('#suIdLabel').textContent = st ? '학번' : '아이디 (영문·숫자 3~20자)';
+  $('#suIdLabel').textContent = '학번';
   $('#suId').placeholder = st ? '예: 20101' : '예: hong2026';
   $('#suGradeBox').hidden = !(st && pub.openStudentSignup);
   $('#suCodeBox').hidden = st;
-  $('#suCodeLabel').textContent = '입력 코드';
-  $('#suSub').textContent = st ? '학생 명단에 등록된 학번과 이름으로 가입합니다.' : '입력 코드를 아는 선생님만 가입할 수 있습니다.';
-  $('#suHint').textContent = st
-    ? (pub.openStudentSignup ? '학번이 명단에 없어도 가입할 수 있습니다(선생님이 허용한 상태).' : '명단에 없는 학번이면 선생님에게 등록을 요청하세요. 이미 등록된 학생은 학번과 이름이 명단과 같아야 합니다.')
-    : '입력 코드는 이 HTML 파일 맨 위 CONFIG의 ADMIN_CODE 값입니다(기본 ADMIN2026). 점수를 입력·수정하려면 로그인할 때마다 이 코드를 다시 입력해야 합니다.';
+  $('#suCodeLabel').textContent = r === 'admin' ? '관리자 코드' : '교사 코드';
+  $('#suSub').textContent = '학번과 이름을 입력해 가입하세요. 점수는 가입한 뒤 직접 입력합니다.';
+  $('#suHint').textContent = '학번이 로그인 아이디로 쓰입니다. 학년은 학번 첫 자리로 자동 정해지며, 다르면 직접 선택하세요.';
   $('#noAdmin').hidden = pub.hasAdmin;
   $('#smsg').textContent = '';
 }
@@ -965,7 +962,7 @@ $('#signupForm').addEventListener('submit', async e => {
       grade: $('#suGrade').value ? Number($('#suGrade').value) : undefined, code: $('#suCode').value.trim()
     });
     $('#suPw').value = ''; $('#suPw2').value = ''; $('#suCode').value = '';
-    unlocked = suRole !== 'student'; await enterApp(); toast('가입이 완료되었습니다.');
+    await enterApp(); toast('가입이 완료되었습니다.');
   } catch (err) { fail('#signupForm', '#smsg', err.message); }
   setBusy(btn, false, '가입하기');
 });
@@ -973,11 +970,11 @@ $('#signupForm').addEventListener('submit', async e => {
 async function enterApp() {
   await bootstrap();
   dirtyIds.clear(); draftKey = null;
-  tab = me.role === 'student' ? 'mine' : 'entry';
+  tab = 'entry';
   $('#loginView').hidden = true; $('#app').hidden = false;
   $('#logout').hidden = false;
   const w = $('#who'); w.hidden = false;
-  w.textContent = me.role === 'admin' ? `${me.name} 선생님` : me.role === 'teacher' ? `${me.name} 선생님` : `${me.name} · ${me.username}`;
+  w.textContent = me.role === 'admin' ? `관리자 · ${me.name}` : me.role === 'teacher' ? `${me.name} 선생님` : `${me.name} · ${me.username}`;
   await render();
 }
 async function logout(silent) {
@@ -989,13 +986,12 @@ $('#logout').addEventListener('click', () => logout(false));
 
 /* ===== 화면 그리기 ===== */
 function tabList() {
-  if (me.role === 'admin') return [['entry', '성적 입력'], ['overview', '전체 현황'], ['students', '학생 관리'], ['setup', '과목 설정'], ['account', '내 계정']];
+  if (me.role === 'admin') return [['entry', '성적 입력'], ['overview', '전체 현황'], ['students', '학생 관리'], ['setup', '과목·교사 설정'], ['account', '내 계정']];
   if (me.role === 'teacher') return [['entry', '성적 입력'], ['overview', '전체 현황'], ['account', '내 계정']];
-  return [['mine', '내 성적'], ['account', '내 계정']];
+  return [['entry', '점수 입력'], ['mine', '내 성적'], ['account', '내 계정']];
 }
 async function render(refresh) {
   if (!me) return;
-  if (me.role === 'admin' && !unlocked) { renderLock(); return; }
   const seq = ++renderSeq;
   const nav = $('#tabs'); nav.textContent = '';
   tabList().forEach(([k, label]) => nav.append(h('button', {
@@ -1063,6 +1059,7 @@ function viewStudent() {
 /* ----- 교사/관리자: 성적 입력 (과목 하나, 해당 학년 학생 전체) ----- */
 function allowedSubjects() {
   const all = subjList();
+  if (me.role === 'student') return all.filter(s => s.grade === Number(me.grade));
   if (me.role === 'admin') return all;
   const ks = me.subjects || [];
   return all.filter(s => ks.includes(s.key));
@@ -1080,6 +1077,7 @@ async function saveDraft() {
   }
 }
 async function viewEntry(seq) {
+  if (me.role === 'student') students = { [me.id]: { id: me.id, username: me.username, name: me.name, grade: me.grade } };
   const subs = allowedSubjects();
   if (!subs.length) return h('div', { class: 'card empty' }, me.role === 'admin' ? '과목이 아직 없습니다. “과목·교사 설정”에서 추가하세요.' : '담당 과목이 지정되지 않았습니다. 관리자에게 문의하세요.');
   if (!entKey || !subs.find(s => s.key === entKey)) entKey = subs[0].key;
@@ -1093,7 +1091,7 @@ async function viewEntry(seq) {
     h('select', { onchange: e => on(e.target.value, e.target) }, opts.map(([k, n]) => h('option', { value: k, selected: k === cur }, n))));
   const saveBtn = h('button', { class: 'btn primary', disabled: true, onclick: async () => { await saveDraft(); upd(); } }, '저장');
   const status = h('span', { class: 'dirty' });
-  function upd() { saveBtn.disabled = !dirtyIds.size; status.textContent = dirtyIds.size ? `저장하지 않은 학생 ${dirtyIds.size}명` : ''; }
+  function upd() { saveBtn.disabled = !dirtyIds.size; status.textContent = dirtyIds.size ? (me.role === 'student' ? '저장하지 않은 변경이 있습니다' : `저장하지 않은 학생 ${dirtyIds.size}명`) : ''; }
   const search = h('input', {
     placeholder: '이름 또는 학번 검색', 'aria-label': '학생 검색', style: 'max-width:200px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)',
     oninput: () => { const q = search.value.trim().toLowerCase(); tb.querySelectorAll('tr').forEach(r => { r.hidden = q && !r.dataset.k.includes(q); }); }
@@ -1146,7 +1144,7 @@ async function viewEntry(seq) {
       sel(subs.map(s => [s.key, `${gradeLabel(s.grade)} · ${s.name}`]), entKey, async (v, el) => { if (!(await saveDraft())) { el.value = entKey; return; } entKey = v; render(); }, '과목'),
       sel([['1', '1학기'], ['2', '2학기']], entSem, v => { entSem = v; render(); }, '학기')),
     h('section', { class: 'card' },
-      h('div', { class: 'cardhead' }, h('h2', {}, `${gradeLabel(sub.grade)} ${sub.name} · ${entSem}학기`), h('div', { class: 'sp' }), search, status, saveBtn),
+      h('div', { class: 'cardhead' }, h('h2', {}, `${gradeLabel(sub.grade)} ${sub.name} · ${entSem}학기`), h('div', { class: 'sp' }), me.role === 'student' ? '' : search, status, saveBtn),
       h('p', { class: 'fine', style: 'margin:0 0 10px' }, `반영비율: ${ratioText(sub)} (합계 ${ratioSum(sub)}%)`),
       body,
       h('p', { class: 'fine' }, '중간·기말고사는 100점 만점 원점수를, 수행평가는 세부영역별 만점 이내의 점수를 입력하세요. 환산 합계는 반영비율에 따라 자동 계산됩니다. 범위를 넘으면 빨간색으로 표시되고 저장되지 않습니다. Enter 키로 다음 칸으로 이동하며, 과목이나 탭을 바꾸면 자동 저장됩니다.')));
@@ -1350,7 +1348,7 @@ function viewSetup() {
       }));
     }
     return h('div', { class: 'subrow' },
-      h('div', { class: 'subtop' }, h('b', {}, t.name), h('span', { class: 'badge' }, '교사'), h('span', { class: 'muted' }, `@${t.username} · ${names}`), h('span', { class: 'sp' }), reset, del), details);
+      h('div', { class: 'subtop' }, h('b', {}, t.name), h('span', { class: 'badge' }, t.role === 'admin' ? '관리자' : '교사'), h('span', { class: 'muted' }, `@${t.username} · ${names}`), h('span', { class: 'sp' }), reset, del), details);
   });
   const codeRow = (key, label) => {
     const inp = h('input', { maxlength: '20', placeholder: '새 코드(영문 대문자·숫자 6자 이상)', style: 'text-transform:uppercase;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)', 'aria-label': label + ' 새 값' });
@@ -1358,10 +1356,10 @@ function viewSetup() {
       h('div', { class: 'codebox' }, h('code', {}, settings?.[key] || ''), inp, h('button', { class: 'btn sm', onclick: () => { if (inp.value.trim()) act(() => api('PUT', '/api/admin/settings', { [key]: inp.value.trim() }), '코드를 바꿨습니다.'); } }, '변경')));
   };
   return h('div', {},
-    h('section', { class: 'card' }, h('h2', {}, '입력 코드'),
-      codeRow('adminCode', '입력 코드'),
-      h('p', { class: 'fine' }, '교사 가입과 점수 입력(잠금 해제) 때 이 코드를 입력해야 합니다. 코드가 유출되면 바로 바꾸세요.')),
-    h('section', { class: 'card' }, h('h2', {}, `교사 계정 (${staff.length}명)`),
+    h('section', { class: 'card' }, h('h2', {}, '가입 코드'),
+      codeRow('teacherCode', '교사 가입 코드'), codeRow('adminCode', '관리자 가입 코드'),
+      h('p', { class: 'fine' }, '교사·관리자는 회원가입 때 이 코드를 입력해야 합니다. 코드가 유출되면 바로 바꾸세요. 코드를 바꿔도 이미 가입한 계정에는 영향이 없습니다.')),
+    h('section', { class: 'card' }, h('h2', {}, `교사·관리자 계정 (${staff.length}명)`),
       tRows.length ? tRows : h('div', { class: 'empty' }, '없습니다.'),
       h('p', { class: 'fine' }, '교사가 가입하면 이름이 일치하는 담당 과목이 자동 연결됩니다. 맞지 않으면 “담당 과목 변경”에서 지정하세요. 담당 교사가 없는 과목은 관리자가 입력합니다.')),
     grades,
@@ -1402,26 +1400,6 @@ function viewAccountBase() {
   catch (e) { showAuth('login'); }
 })();
 
-/* ----- 교사: 입력 코드 잠금 ----- */
-function renderLock() {
-  renderSeq++;
-  $('#tabs').textContent = '';
-  const inp = h('input', { type: 'password', maxlength: '20', placeholder: '입력 코드', autocomplete: 'off', 'aria-label': '입력 코드' });
-  const msg = h('div', { class: 'msg', role: 'alert' });
-  const go = async () => {
-    msg.textContent = '';
-    try { await api('POST', '/api/unlock', { code: inp.value }); unlocked = true; await render(true); }
-    catch (e) { msg.textContent = e.message; inp.select(); }
-  };
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-  const v = $('#view'); v.textContent = '';
-  v.append(h('section', { class: 'card lockcard' },
-    h('div', { class: 'lockic' }, '🔒'), h('h2', {}, '점수를 입력하려면 코드를 입력하세요'),
-    h('p', { class: 'muted' }, '입력 코드를 알아야 점수와 학생 명단을 보거나 고칠 수 있습니다.'),
-    inp, msg, h('button', { class: 'btn primary', onclick: go }, '잠금 해제')));
-  setTimeout(() => inp.focus(), 50);
-}
-
 /* ----- 관리자: 백업·복원 (데이터가 이 브라우저에만 있으므로 꼭 필요합니다) ----- */
 function viewAccount() {
   const base = viewAccountBase();
@@ -1441,7 +1419,7 @@ function viewAccount() {
       toast('백업 파일을 내려받았습니다.');
     } catch (e) { toast(e.message); }
   } }, '백업 파일 내려받기');
-  return h('div', {}, base, h('section', { class: 'card', style: 'max-width:620px' }, h('h2', {}, '데이터 백업·복원'),
+  return h('div', {}, h('section', { class: 'card', style: 'max-width:620px' }, h('h2', {}, '데이터 백업·복원'),
     h('p', { class: 'muted', style: 'margin-top:0' }, SYNC ? '데이터는 깃허브 저장소의 ' + CONFIG.GITHUB_PATH + ' 파일에 저장됩니다. 그래도 가끔 백업 파일을 받아 두면 안전합니다.' : '이 HTML 파일은 서버 없이 동작하므로 모든 데이터(학생·점수·계정)가 이 컴퓨터의 이 브라우저 안에만 저장됩니다. 브라우저 데이터를 지우거나 다른 컴퓨터로 옮길 때를 대비해 정기적으로 백업하세요.'),
     h('div', { class: 'row' }, dl, h('button', { class: 'btn', onclick: () => file.click() }, '백업 불러오기'), file)));
 }
