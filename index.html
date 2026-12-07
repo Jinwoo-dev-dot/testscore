@@ -412,7 +412,8 @@ body{background:radial-gradient(1200px 500px at 85% -10%,color-mix(in srgb,var(-
  * ============================================================ */
 const CONFIG = {
   ADMIN_CODE: 'ADMIN2026',     // 관리자로 가입할 때 입력하는 코드
-  TEACHER_CODE: 'TEACH2026',   // 교사로 가입할 때 입력하는 코드
+  TEACHER_CODE: 'TEACH2026',
+  VIEW_CODE: 'VIEW2026',       // 성적을 보거나 입력할 때(로그인한 뒤) 입력하는 열람 코드   // 교사로 가입할 때 입력하는 코드
 
   /* 깃허브 동기화: 보통은 비워 두고, 로그인 화면의 '깃허브 연결'에서 사용할 때마다 직접 입력하세요.
    * (토큰을 파일에 적어 두면 파일을 가진 누구나 볼 수 있으니 권하지 않습니다) */
@@ -434,6 +435,7 @@ const SEED_SUBJECTS = [{"key":"g1s01","grade":1,"name":"공통국어2","r":{"mid
 const SEED_TEACHERS = {"강은지":["g1s05","g2s07","g3s09"],"양하영":["g1s05","g2s07","g3s09"],"김선아":["g1s06","g2s08","g3s10"],"이후정":["g1s06","g2s08","g3s10"],"박동희":["g1s08","g2s10","g3s12"],"오상림":["g1s08","g2s10","g3s12"],"임수빈":["g1s07","g2s09","g3s11"],"백민준":["g1s07","g2s09","g3s11"],"홍창욱":["g1s04","g2s03","g3s07","g3s08"],"임기묵":["g1s04","g2s03","g3s07","g3s08"],"조동기":["g1s04","g2s03","g3s07","g3s08"]};
 const LS_KEY = 'gradeSystemDb_v1', SS_KEY = 'gradeSystemSession_v1';
 const SESSION_MS = 12 * 3600 * 1000;
+let viewUnlocked = false;   // 열람 코드를 입력한 상태(메모리에만 있어 새로고침·로그아웃하면 다시 묻습니다)
 let unlocked = false;   // 교사가 입력 코드로 잠금을 푼 상태(메모리에만 있어 새로고침·로그아웃하면 다시 잠깁니다)
 let db = null, memDb = null, memSession = null, storageOk = true;
 
@@ -584,12 +586,14 @@ function numCheck(x, max, label) {
   if (x === null || x === '' || !isFinite(n) || n < 0 || n > max) throw bad(`${label}: 0~${max} 사이의 숫자여야 합니다.`);
   return Math.round(n * 100) / 100;
 }
+const teachersFor = key => Object.entries(SEED_TEACHERS).filter(([n, ks]) => ks.includes(key)).map(([n]) => n);
 function sanitizeScore(sub, v) {
   const out = {};
   if (!v || typeof v !== 'object') return out;
   for (const sem of ['1', '2']) {
     const d = v[sem]; if (!d || typeof d !== 'object') continue;
     const o = {};
+    if (typeof d.t === 'string' && teachersFor(sub.key).includes(d.t)) o.t = d.t;
     if (sRatio(sub, 'mid') > 0 && d.mid != null) o.mid = numCheck(d.mid, 100, '중간고사');
     if (sRatio(sub, 'fin') > 0 && d.fin != null) o.fin = numCheck(d.fin, 100, '기말고사');
     const pd = {};
@@ -607,6 +611,7 @@ const publicUser = u => ({ id: u.id, username: u.username, name: u.name, role: u
 
 /* ----- 세션 ----- */
 function setSession(uid) {
+  viewUnlocked = false;
   memSession = uid ? { uid, exp: Date.now() + SESSION_MS } : null;
   try { if (uid && uid !== '_editor') sessionStorage.setItem(SS_KEY, JSON.stringify(memSession)); else sessionStorage.removeItem(SS_KEY); } catch (e) { }   // 입력 모드는 메모리에만 두어 새로고침하면 다시 코드를 묻습니다
 }
@@ -685,6 +690,12 @@ async function route(method, u, body) {
 
   const me = currentUser();
   if (!me) throw bad('로그인이 필요합니다.', 401);
+  if (method === 'POST' && p === '/api/view-unlock') {
+    throttle('view|' + me.id);
+    if (String(body.code || '').trim().toUpperCase() !== String(CONFIG.VIEW_CODE).toUpperCase()) { noteFail('view|' + me.id); throw bad('열람 코드가 올바르지 않습니다.', 403); }
+    fails.delete('view|' + me.id); viewUnlocked = true; return { ok: true };
+  }
+  if (me.role === 'student' && !viewUnlocked && ((method === 'GET' && (p === '/api/my-scores' || p === '/api/scores')) || (method === 'PUT' && p === '/api/scores'))) throw bad('열람 코드를 입력하세요.', 403);
   const staff = isStaff(me), admin = me.role === 'admin';
   const needStaff = () => { if (!staff) throw bad('권한이 없습니다.', 403); };
   const needAdmin = () => { if (!admin) throw bad('선생님만 사용할 수 있습니다.', 403); };
@@ -1002,6 +1013,7 @@ async function render(refresh) {
     class: 'tab', role: 'tab', 'aria-selected': String(k === tab),
     onclick: async () => { if (!(await saveDraft())) return; tab = k; render(true); }
   }, label)));
+  if (me.role === 'student' && !viewUnlocked && tab !== 'account') { renderViewLock(); return; }
   try {
     if (refresh) await bootstrap();
     let node;
@@ -1030,7 +1042,7 @@ function studentSemCard(id, sem, subs) {
     const src = sdoc(id, s.key), c = conv(s, src, sem), d = src?.[sem] || {};
     const cell = (val, raw) => h('td', {}, fmt(val), raw ? h('span', { class: 'raw' }, raw) : null);
     return h('tr', {},
-      h('th', { scope: 'row' }, s.name, h('span', { class: 'raw' }, ratioText(s))),
+      h('th', { scope: 'row' }, s.name, h('span', { class: 'raw' }, ratioText(s) + (d.t ? ' · ' + d.t + ' 선생님' : ''))),
       ratio(s, 'mid') > 0 ? cell(c.mid, isNum(d.mid) ? `원점수 ${d.mid}` : '') : h('td', { class: 'na' }, '·'),
       ratio(s, 'fin') > 0 ? cell(c.fin, isNum(d.fin) ? `원점수 ${d.fin}` : '') : h('td', { class: 'na' }, '·'),
       ratio(s, 'perf') > 0 ? cell(c.perf, c.praw != null ? `${fmt(c.praw)} / ${rawPerfMax(s)}` : '') : h('td', { class: 'na' }, '·'),
@@ -1143,10 +1155,12 @@ async function viewEntry(seq) {
         h('thead', {}, h('tr', {}, h('th', {}, '학번'), h('th', { style: 'text-align:left' }, '이름'),
           fields.map(fd => h('th', { class: fd.perf ? 'perf' : '' }, fd.t, h('span', { class: 'raw' }, fd.sub))), h('th', {}, '환산 합계'))), tb))
       : h('div', { class: 'empty' }, `${gradeLabel(sub.grade)} 학생이 없습니다. 관리자가 학생 명단을 먼저 등록해야 합니다.`);
+  const tl = me.role === 'student' ? teachersFor(sub.key) : [];
+  const teacherSel = tl.length ? sel([['', '선택 안 함'], ...tl.map(n => [n, n + ' 선생님'])], draft[me.id]?.[entSem]?.t || '', v => { setVal(me.id, 't', v || null); dirtyIds.add(me.id); upd(); }, '담당 선생님') : null;
   const wrap = h('div', {},
-    h('div', { class: 'row', style: 'margin-bottom:14px;max-width:560px' },
+    h('div', { class: 'row', style: 'margin-bottom:14px;max-width:720px' },
       sel(subs.map(s => [s.key, `${gradeLabel(s.grade)} · ${s.name}`]), entKey, async (v, el) => { if (!(await saveDraft())) { el.value = entKey; return; } entKey = v; render(); }, '과목'),
-      sel([['1', '1학기'], ['2', '2학기']], entSem, v => { entSem = v; render(); }, '학기')),
+      sel([['1', '1학기'], ['2', '2학기']], entSem, v => { entSem = v; render(); }, '학기'), teacherSel),
     h('section', { class: 'card' },
       h('div', { class: 'cardhead' }, h('h2', {}, `${gradeLabel(sub.grade)} ${sub.name} · ${entSem}학기`), h('div', { class: 'sp' }), me.role === 'student' ? '' : search, status, saveBtn),
       h('p', { class: 'fine', style: 'margin:0 0 10px' }, `반영비율: ${ratioText(sub)} (합계 ${ratioSum(sub)}%)`),
@@ -1403,6 +1417,25 @@ function viewAccountBase() {
   try { await enterApp(); }
   catch (e) { showAuth('login'); }
 })();
+
+/* ----- 열람 코드 ----- */
+function renderViewLock() {
+  renderSeq++;
+  const inp = h('input', { type: 'password', maxlength: '30', placeholder: '열람 코드', autocomplete: 'off', 'aria-label': '열람 코드' });
+  const msg = h('div', { class: 'msg', role: 'alert' });
+  const go = async () => {
+    msg.textContent = '';
+    try { await api('POST', '/api/view-unlock', { code: inp.value }); viewUnlocked = true; await render(true); }
+    catch (e) { msg.textContent = e.message; inp.select(); }
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  const v = $('#view'); v.textContent = '';
+  v.append(h('section', { class: 'card lockcard' },
+    h('div', { class: 'lockic' }, '🔒'), h('h2', {}, '열람 코드를 입력하세요'),
+    h('p', { class: 'muted' }, '성적을 보거나 입력하려면 열람 코드가 필요합니다. 로그인할 때마다 한 번 입력합니다.'),
+    inp, msg, h('button', { class: 'btn primary', onclick: go }, '확인')));
+  setTimeout(() => inp.focus(), 50);
+}
 
 /* ----- 관리자: 백업·복원 (데이터가 이 브라우저에만 있으므로 꼭 필요합니다) ----- */
 function viewAccount() {
